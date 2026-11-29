@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wobbly Geheimnis-Buch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Spielplatz-Stimme, du-Form, kurze Schritte wie ein Spiele-Lösungsheft
+   IDEA: das Pausenmenü eines bunten Physik-Spiels – dicke Comic-Kanten, Knöpfe die wackeln
+   PICTURE: Low-Poly-Insel aus Dreiecken mit wackelndem Wackelpudding-Wobbly, Ballon und Boot
+   COLOUR and TYPE: Himmelblau, Sonnengelb, Knallpink, Grasgrün, dunkle Umrisslinie; Lilita One + Nunito
+   LAYOUT: Insel-Szene oben, dicke Kategorie-Knöpfe, Gruppen mit Fortschritt, Karten mit nummerierten Schritten */
+:root{color-scheme:light dark;
+--sky:light-dark(#6cd0ff,#14275a);--sky2:light-dark(#b8ecff,#0b1636);--bg:light-dark(#d9f4ff,#0b1636);
+--card:light-dark(#fff,#1b2d63);--ink:light-dark(#1b2140,#f2f6ff);--soft:light-dark(#4f5b80,#b7c4e8);
+--edge:light-dark(#1b2140,#05091c);--line:light-dark(#d3e8f6,#2b3f7c);--done:light-dark(#d8f8c8,#1c4a35);
+--sun:#ffd23a;--pink:#ff4f9a;--grass:#58c93c;--orange:#ff8a1f;--purple:#8f5cff;--blue:#1f9dff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.5 Nunito,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+.lil{font-family:"Lilita One","Arial Black",Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+.hero{background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 100%);position:relative;overflow:hidden;border-bottom:5px solid var(--edge)}
+.top{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:center;padding:18px max(5vw,16px) 0}
+.logo{margin:4px 0 2px;line-height:.95}
+.logo .w{display:flex;flex-wrap:wrap;font-size:clamp(46px,8vw,78px)}
+.logo .w span{display:inline-block;color:var(--c);-webkit-text-stroke:5px var(--edge);paint-order:stroke fill;text-shadow:0 6px 0 var(--edge);animation:bob 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.18s)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(calc(var(--r)*1deg))}50%{transform:translateY(-6px) rotate(calc(var(--r)*-1deg))}}
+.logo .s{display:inline-block;font-size:clamp(24px,3.8vw,36px);color:#fff;-webkit-text-stroke:4px var(--edge);paint-order:stroke fill;margin-top:6px;transform:rotate(-2deg);background:var(--pink);border:4px solid var(--edge);border-radius:14px;padding:2px 14px 4px;box-shadow:0 5px 0 var(--edge)}
+.sub{margin:14px 0 10px;max-width:36ch;font-size:17px;color:light-dark(#173058,#e6efff)}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.btn3,.chip{border:4px solid var(--edge);border-radius:16px;box-shadow:0 5px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+.btn3:active,.chip:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
+.chip{padding:6px 14px;min-height:48px;background:#fff;color:#1b2140;font-family:"Lilita One","Arial Black",Impact,sans-serif;font-size:18px}
+.chip.on{background:var(--sun)}
+.chip.add{background:var(--grass);color:#fff;-webkit-text-stroke:3px var(--edge);paint-order:stroke fill}
+.score{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2140;border:4px solid var(--edge);border-radius:20px;padding:8px 14px 8px 8px;box-shadow:0 6px 0 var(--edge);width:max-content;max-width:100%;margin-bottom:22px}
+.score svg{width:70px;height:70px;flex:none}
+.score b{font-family:"Lilita One","Arial Black",Impact,sans-serif;font-weight:400;font-size:30px;line-height:1;display:block}
+.score small{font-size:15px;color:#4f5b80}
+.scene{width:100%;height:auto;display:block}
+.wob{transform-box:fill-box;transform-origin:50% 100%;animation:jelly 1.8s ease-in-out infinite}
+@keyframes jelly{0%,100%{transform:scale(1,1) rotate(-4deg)}25%{transform:scale(1.06,.93) rotate(0)}50%{transform:scale(.95,1.06) rotate(5deg)}75%{transform:scale(1.03,.97)}}
+.cloud{animation:drift 30s linear infinite}
+@keyframes drift{from{transform:translateX(-40px)}to{transform:translateX(60px)}}
+.boat{transform-box:fill-box;animation:rock 3s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes rock{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-3px)}}
+.tabs{display:flex;gap:12px;overflow-x:auto;padding:18px max(5vw,16px) 14px;max-width:1240px;margin:auto}
+.tab{flex:none;display:flex;gap:10px;align-items:center;padding:6px 14px 6px 6px;min-height:62px;background:var(--card);color:var(--ink)}
+.tab .ic{width:44px;height:44px;border-radius:12px;border:3px solid var(--edge);display:grid;place-items:center;color:#fff;background:var(--c)}
+.tab b{font-family:"Lilita One","Arial Black",Impact,sans-serif;font-weight:400;font-size:19px;display:block;line-height:1.1}
+.tab small{color:var(--soft);font-size:14px}
+.tab.on{background:var(--c);color:#fff}
+.tab.on b{-webkit-text-stroke:3px var(--edge);paint-order:stroke fill}
+.tab.on small{color:#fff}
+.tab:hover .ic{animation:wig .4s}
+@keyframes wig{30%{transform:rotate(-12deg) scale(1.1)}60%{transform:rotate(10deg)}}
+.bar{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 12px;display:flex;flex-wrap:wrap;gap:10px}
+.search{flex:1 1 240px;border:4px solid var(--edge);border-radius:16px;padding:10px 14px;background:var(--card);font-size:17px;min-height:52px;box-shadow:inset 0 4px 0 var(--line)}
+.tog{padding:8px 14px;min-height:52px;background:var(--card);color:var(--ink);font-family:"Lilita One","Arial Black",Impact,sans-serif;font-size:17px}
+.tog.on{background:var(--purple);color:#fff}
+.tip{max-width:1240px;margin:0 auto 6px;padding:0 max(5vw,16px)}
+.tip p{margin:0;background:var(--sun);color:#1b2140;border:4px solid var(--edge);border-radius:18px;padding:10px 14px;box-shadow:0 5px 0 var(--edge)}
+.tip b{font-family:"Lilita One","Arial Black",Impact,sans-serif;font-weight:400}
+.list{max-width:1240px;margin:auto;padding:8px max(5vw,16px) 40px}
+.grp{display:flex;align-items:center;gap:12px;margin:26px 0 12px;flex-wrap:wrap}
+.grp h2{margin:0;font-family:"Lilita One","Arial Black",Impact,sans-serif;font-weight:400;font-size:clamp(24px,3.4vw,32px);line-height:1.1;color:#fff;-webkit-text-stroke:5px var(--edge);paint-order:stroke fill;text-shadow:0 4px 0 var(--edge)}
+.grp .m{flex:1 1 160px;height:20px;border:3px solid var(--edge);border-radius:99px;background:var(--card);overflow:hidden}
+.grp .m i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--grass) 0 12px,#7fe05a 12px 24px);transition:width .5s}
+.grp .n{font-family:"Lilita One","Arial Black",Impact,sans-serif;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}.grid.big{grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr))}
+.card{background:var(--card);border:4px solid var(--edge);border-radius:22px;padding:14px;box-shadow:0 6px 0 var(--edge);display:flex;flex-direction:column;gap:8px}
+.card.wide{grid-column:1/-1}
+.card.ok{background:var(--done)}
+.head{display:flex;gap:10px;align-items:flex-start}
+.head h3{margin:0;flex:1;font-family:"Lilita One","Arial Black",Impact,sans-serif;font-weight:400;font-size:21px;line-height:1.15}
+.check{flex:none;width:52px;height:52px;border-radius:16px;border:4px solid var(--edge);background:var(--bg);display:grid;place-items:center;box-shadow:0 4px 0 var(--edge);transition:transform .08s}
+.check:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.card.ok .check{background:var(--grass);color:#fff;animation:boing .5s}
+@keyframes boing{0%{transform:scale(.5)}40%{transform:scale(1.25,.8)}70%{transform:scale(.9,1.12)}100%{transform:none}}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:900;border:2px solid var(--edge);border-radius:99px;padding:1px 10px;background:var(--bg)}
+.tag.i{background:var(--blue);color:#fff}.tag.s{background:var(--purple);color:#fff}
+.card p{margin:0}
+ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:7px}
+ol li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+ol li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--orange);color:#fff;border:3px solid var(--edge);display:grid;place-items:center;font-family:"Lilita One","Arial Black",Impact,sans-serif;font-size:15px;line-height:1}
+.rw{display:flex;gap:8px;align-items:center;background:light-dark(#fff4c8,#3a3518);border:3px dashed light-dark(#e2b800,#a88d1d);border-radius:14px;padding:6px 10px;font-size:15px;margin-top:auto}
+.rw svg{flex:none}
+.links{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}
+.links a{color:var(--ink);background:var(--line);border-radius:10px;padding:4px 10px;text-decoration:none;border:2px solid var(--edge)}
+.links a:hover{background:var(--sun);color:#1b2140}
+.spoil{border:3px solid var(--edge);border-radius:14px;background:var(--pink);color:#fff;font-family:"Lilita One","Arial Black",Impact,sans-serif;font-size:17px;padding:8px 12px;min-height:46px;box-shadow:0 4px 0 var(--edge);text-align:left}
+.empty{text-align:center;padding:40px 10px;font-size:20px;color:var(--soft)}
+.dlg{position:fixed;inset:0;background:rgba(5,10,30,.6);display:none;place-items:center;padding:16px;z-index:9}
+.dlg.open{display:grid}
+.box{background:var(--card);border:4px solid var(--edge);border-radius:24px;padding:20px;width:min(420px,100%);display:grid;gap:12px;box-shadow:0 8px 0 var(--edge)}
+.box h2{margin:0;font-family:"Lilita One","Arial Black",Impact,sans-serif;font-weight:400;font-size:26px}
+.box input{border:4px solid var(--edge);border-radius:14px;padding:10px 12px;background:var(--bg);font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.bt{padding:8px 16px;min-height:48px;font-family:"Lilita One","Arial Black",Impact,sans-serif;font-size:17px;background:var(--card);color:var(--ink)}
+.bt.go{background:var(--pink);color:#fff}
+.bt.del{margin-right:auto;background:transparent;box-shadow:none;border-color:transparent;color:#e0405a}
+.foot{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 40px;color:var(--soft);font-size:14px}
+.foot a{color:inherit}
+.conf{position:fixed;width:12px;height:12px;border:2px solid #1b2140;pointer-events:none;z-index:20;animation:fall 1s ease-out forwards}
+@keyframes fall{to{transform:translate(var(--x),var(--y)) rotate(600deg);opacity:0}}
+@media(max-width:640px){.top{grid-template-columns:1fr}.scene{max-width:330px;margin:-6px auto 0}.score{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.wob,.cloud,.boat,.logo .w span,.card.ok .check,.tab:hover .ic{animation:none}.conf{display:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="top">
+<div>
+<h1 class="logo lil" aria-label="Wobbly Geheimnis-Buch"><span class="w" id="logo" aria-hidden="true"></span><span class="s" aria-hidden="true">Geheimnis-Buch</span></h1>
+<p class="sub">Die Komplettlösung für Wobbly Life: alle Geheimnisse, Rätsel und Geschenke – Schritt für Schritt. Gefunden? Abhaken!</p>
+<div class="who" id="who"></div>
+<div class="score"><svg viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="27" fill="#e9f5ff" stroke="#1b2140" stroke-width="4"/><circle cx="35" cy="35" r="27" fill="none" stroke="#1b2140" stroke-width="14"/><circle cx="35" cy="35" r="27" fill="none" stroke="#e3edf7" stroke-width="8"/><circle id="rc" cx="35" cy="35" r="27" fill="none" stroke="#ffd23a" stroke-width="8" stroke-dasharray="169.6" stroke-dashoffset="169.6" transform="rotate(-90 35 35)" style="transition:stroke-dashoffset .6s"/></svg><div><b id="rp">0 %</b><small id="rt">geschafft</small></div></div>
+</div>
+<svg class="scene" viewBox="0 0 560 320" aria-hidden="true">
+<g class="cloud"><path d="M60 70 l22-14 26 4 18-12 28 10 10 16-104 0z" fill="#fff" stroke="#1b2140" stroke-width="4" stroke-linejoin="round"/></g>
+<g class="cloud" style="animation-duration:42s"><path d="M330 40 l18-10 22 6 14-8 22 10 6 12-82 0z" fill="#fff" stroke="#1b2140" stroke-width="4" stroke-linejoin="round"/></g>
+<g transform="translate(470 58)"><polygon points="0,-34 24,-24 34,0 24,24 0,34 -24,24 -34,0 -24,-24" fill="#ffd23a" stroke="#1b2140" stroke-width="4" stroke-linejoin="round"/><polygon points="0,-34 24,-24 0,0" fill="#ffe680"/><polygon points="-34,0 -24,24 0,0" fill="#f2b900"/></g>
+<g transform="translate(408 120)"><path d="M0 -40 C-26 -40 -30 -10 -12 6 L-8 14 L8 14 L12 6 C30 -10 26 -40 0 -40Z" fill="#ff4f9a" stroke="#1b2140" stroke-width="4"/><path d="M0 -40 C10 -30 10 0 8 14" stroke="#1b2140" stroke-width="3" fill="none"/><path d="M-8 14 L-6 26 M8 14 L6 26" stroke="#1b2140" stroke-width="3"/><rect x="-9" y="26" width="18" height="12" rx="2" fill="#a8622a" stroke="#1b2140" stroke-width="3"/></g>
+<polygon points="10,268 90,250 180,258 270,246 360,256 450,246 550,262 530,300 400,314 160,314 30,300" fill="#1f9dff" stroke="#1b2140" stroke-width="4" stroke-linejoin="round"/>
+<g fill="#5ec2ff"><polygon points="20,284 60,276 52,290"/><polygon points="470,290 520,280 512,296"/><polygon points="250,300 300,292 290,306"/></g>
+<g class="boat"><polygon points="455,262 515,262 503,280 466,280" fill="#ff8a1f" stroke="#1b2140" stroke-width="4" stroke-linejoin="round"/><polygon points="485,262 485,222 508,256" fill="#fff" stroke="#1b2140" stroke-width="4" stroke-linejoin="round"/></g>
+<polygon points="70,262 110,232 200,222 300,220 380,228 430,250 400,272 300,282 170,282 90,276" fill="#ffd98a" stroke="#1b2140" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="100,244 150,208 230,196 320,198 390,214 412,240 360,256 240,262 140,258" fill="#58c93c" stroke="#1b2140" stroke-width="4" stroke-linejoin="round"/>
+<g stroke="#1b2140" stroke-width="2" stroke-linejoin="round"><polygon points="150,208 230,196 200,230" fill="#7fe05a"/><polygon points="230,196 320,198 270,226" fill="#6bd64a"/><polygon points="320,198 390,214 340,236" fill="#7fe05a"/><polygon points="100,244 150,208 160,246" fill="#46b02c"/><polygon points="360,256 412,240 380,232" fill="#46b02c"/></g>
+<g transform="translate(120 232)"><polygon points="0,0 34,0 26,-26 8,-30" fill="#9aa6c0" stroke="#1b2140" stroke-width="4" stroke-linejoin="round"/><polygon points="8,-30 26,-26 16,-12" fill="#c7d0e2"/></g>
+<path d="M170 220 L176 150 L186 110" stroke="#1b2140" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M170 220 L176 150 L186 110" stroke="#a8622a" stroke-width="9" fill="none" stroke-linecap="round"/>
+<g stroke="#1b2140" stroke-width="4" stroke-linejoin="round"><polygon points="186,110 120,112 148,92" fill="#2fae3a"/><polygon points="186,110 246,100 222,84" fill="#2fae3a"/><polygon points="186,110 176,58 202,76" fill="#3cc246"/><polygon points="186,110 234,138 238,116" fill="#3cc246"/><polygon points="186,110 140,140 136,118" fill="#2fae3a"/></g>
+<g transform="translate(330 212)"><polygon points="-30,0 30,0 30,-40 -30,-40" fill="#ff8a1f" stroke="#1b2140" stroke-width="4" stroke-linejoin="round"/><polygon points="-40,-38 0,-70 40,-38" fill="#e8364f" stroke="#1b2140" stroke-width="4" stroke-linejoin="round"/><rect x="-8" y="-22" width="16" height="22" fill="#7a4520" stroke="#1b2140" stroke-width="3"/><rect x="12" y="-32" width="12" height="10" fill="#bdeaff" stroke="#1b2140" stroke-width="3"/></g>
+<g class="wob">
+<ellipse cx="258" cy="222" rx="30" ry="7" fill="#000" opacity=".2"/>
+<path d="M232 218 C226 176 228 140 258 136 C290 132 292 176 286 218 C276 226 242 226 232 218Z" fill="#ffd23a" stroke="#1b2140" stroke-width="5"/>
+<path d="M242 160 C244 150 252 146 260 146" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="250" cy="168" r="5.5" fill="#1b2140"/><circle cx="268" cy="168" r="5.5" fill="#1b2140"/>
+<path d="M250 184 q9 9 18 0" stroke="#1b2140" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M232 184 q-22 -6 -26 -30" stroke="#1b2140" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M232 184 q-22 -6 -26 -30" stroke="#ffd23a" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M286 184 q18 8 26 0" stroke="#1b2140" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M286 184 q18 8 26 0" stroke="#ffd23a" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M240 140 q2 -20 18 -20 q16 0 18 20z" fill="#ff4f9a" stroke="#1b2140" stroke-width="4" stroke-linejoin="round"/><rect x="236" y="137" width="44" height="7" rx="3" fill="#ff4f9a" stroke="#1b2140" stroke-width="3"/>
+</g>
+</svg>
+</div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Kategorien"></nav>
+<div class="bar">
+<input class="search" id="q" type="search" placeholder="Suchen … z. B. Hut, Tempel, Kanal" aria-label="Suchen">
+<button class="tog btn3" id="tw" type="button">Überall</button>
+<button class="tog btn3" id="to" type="button" aria-pressed="false">Nur offene</button>
+<button class="tog btn3" id="ts" type="button" aria-pressed="false">Lösungen verstecken</button>
+</div>
+<div class="tip" id="tip"></div>
+<main class="list" id="list"></main>
+<p class="foot">Infos aus dem <a href="https://wobblylife.wiki.gg/">Wobbly Life Wiki (wiki.gg)</a>, Stand November 2026, gilt auch für die PS5. Die Namen der Sachen stehen auf Englisch wie im Wiki. Die Knöpfe „Lösung …“ öffnen Bilder im Wiki. Fortschritt wird nur auf diesem Gerät gespeichert. Inoffizielle Fan-Hilfe, nicht von RubberBandGames.</p>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh"><form class="box" id="df"><h2 id="dh">Wer spielt?</h2><input id="dn" maxlength="16" placeholder="Name" aria-label="Name" required><div class="row"><button class="bt btn3 del" id="dd" type="button">Löschen</button><button class="bt btn3" id="dc" type="button">Abbrechen</button><button class="bt btn3 go" type="submit">Speichern</button></div></form></div>
+<script>
+{
+const I="i",S="s";
+const D=[];
+const add=(c,w,n,o,h,b,x={})=>D.push({c,w,n,o,h,b,...x});
+/* RÄTSEL – Komplettlösung */
+const F="https://wobblylife.wiki.gg/wiki/File:";
+const T="Tempel-Rätsel (Dschungel)",WF="Wasserfall-Rätsel (Dschungel)",SW="Schwert-Höhle",AT="Ancient Wobbly Trials",BT="Die 7 geheimen Knöpfe";
+add("r",I,"Der Weg in den Tempel","Großer Tempel im Dschungel","Nach einer Explosion ist die Eingangswand kaputt – fahr mit dem Aufzug runter.|Drinnen geht fliegende Kleidung (Jetpack) nicht.|Wenn du runterfällst, startest du am Anfang vom aktuellen Rätsel.","",{g:T});
+add("r",I,"1. Schwingende Klingen","Tempel","Lauf durch den Gang, wenn die Klingen gerade weg sind.|Lieber kurz warten als hetzen.","",{g:T,l:[["Bild","Temple_Swinging_Blades_Puzzle.jpg"]]});
+add("r",I,"2. Licht-Rätsel mit Spiegeln","Großer Raum","Dreh die Spiegel, bis der Lichtstrahl in die Kristall-Mulde auf einem Sockel trifft – dann geht eine Tür auf.|Zuerst die LINKE Tür: Truhe mit dem Explorer Hat.|Dann die RECHTE Tür: Dort ist der Hinweis für den Fliesen-Boden. Gut merken (oder Foto machen)!|Zum Schluss die MITTLERE Tür öffnen.","Explorer Hat",{g:T,l:[["Lösung linke Tür","Temple_Light_Puzzle_Left_Door.jpg"],["Lösung rechte Tür","Temple_Light_Puzzle_Right_Door.jpg"],["Lösung Mitte","Temple_Light_Puzzle_Centre_Door.jpg"]]});
+add("r",I,"3. Fliesen-Boden","Raum mit Quadraten","Nur bestimmte Fliesen halten – der Hinweis hängt hinter der rechten Tür im Licht-Raum.|Trittst du falsch, fällst du runter und versuchst es nochmal.|Geschafft? Dann bleibt der Weg oben und die anderen Fliesen fallen weg.","",{g:T,l:[["Hinweis","Temple_Hidden_Path_Puzzle_Clue.jpg"],["Weg von vorne","Temple_Hidden_Path_Solution_from_Start.jpg"],["Weg von hinten","Temple_Hidden_Path_Solution_from_End.jpg"]]});
+add("r",I,"4. Versteckte Truhe","Gleich hinter dem Fliesen-Boden","Direkt nach der Tür links, versteckt hinter Töpfen.","2 Geschenke + Mummy Bottoms",{g:T});
+add("r",I,"5. Blaue Kugel","Raum mit Rädern","Dreh an den Rädern, damit die Steinzylinder mit Schlitz die blaue Kugel zu dir bringen.|Leg die Kugel auf den Sockel – dann startet der Felsbrocken-Gang.|Daneben steht eine Truhe mit dem Explorer Top.|Die Kugel brauchst du später fürs Ghost-Haustier. Beim ersten Mal nicht mitnehmen – holen geht später schneller.","Explorer Top",{g:T,l:[["Bild","Temple_Orb_Puzzle.jpg"]]});
+add("r",I,"6. Rollende Felsbrocken","Spiral-Gang","Duck dich in die Nischen an der Seite, wenn ein Felsbrocken kommt.|Oder bleib ganz dicht an der Wand.","",{g:T,l:[["Nische","Temple_Boulder_Obstacle_Alcove.jpg"]]});
+add("r",I,"7. Labyrinth","Runder Raum mit 3 Türen","Nimm die LINKE Tür.|Danach wieder links: Truhe mit 3 Geschenken und Mummy Top.|Rechts geht es raus aus dem Labyrinth – dort ist die Truhe mit den Explorer Pants.","Mummy Top, Explorer Pants",{g:T,l:[["Weg 1","Temple_Maze_Puzzle_Route_1.jpg"],["Weg 2","Temple_Maze_Puzzle_Route_2.jpg"]]});
+add("r",I,"8. Merk-Rätsel im Wasser-Raum","Großer Raum voller Wasser","Lauf erst außen herum ans andere Ende: Truhe mit Mummy Hat.|Dann das Merk-Spiel: Tritt auf die Knöpfe in genau der Reihenfolge, wie sie aufleuchten. Es kommt jedes Mal ein Schritt dazu.|Bei jedem Erfolg steigt ein Stück Weg aus dem Wasser.","Mummy Hat",{g:T,l:[["Lösung","Temple_Memory_Puzzle_Solution.jpg"]]});
+add("r",I,"9. Schatzraum & Geheimraum","Ende vom Tempel","Zwei Truhen mit je 3 Geschenken.|Der Aufzug ist auch der Ausgang.|Geheimtipp: Wenn der Aufzug hochfährt, taucht ein Raum auf – schnell reinspringen! Dort ist der Ancient Wobbly Segway.","Erfolg + Segway",{g:T});
+add("r",I,"Statuen-Rätsel","Tunnel hinter dem nördlichsten Wasserfall","Geh hinter den nördlichsten Wasserfall auf Jungle Island in den dunklen Tunnel.|Schieb die Statuen im kleinen Raum so herum, dass eine aus dem Raum raus kann.|Schieb sie draußen in die Mulde im Boden – der Weg geht auf.|Im Tunnel danach liegt ein Geschenk.","100 $",{g:WF,l:[["Bild","Waterfall_Statue_Puzzle.jpg"]]});
+add("r",I,"Grüne Kugel im Labyrinth","Weiter im Tunnel","Die grüne Kugel liegt in einem Labyrinth. Stell dich auf verschiedene Seiten – mit deinem Gewicht kippst du es.|Geduld! Lass die Kugel langsam bis zum Ausgangsloch rollen.|Leg die Kugel auf den Sockel, dann geht der Tunnel weiter.|Dort ist das Geschenk mit dem Devil Outfit. Du kommst an der Klippe am West Beach raus.|Die Kugel brauchst du später fürs Ghost-Haustier.","Devil Outfit",{g:WF,l:[["Bild","Waterfall_Orb_Puzzle.jpg"]]});
+add("r",I,"Teil 1: Das Schwert im See","See am Ende vom Wasserfall-Fluss (Dschungel)","Lies die Schriftrolle südlich vom See: Bei Gewitter erscheint ein Schwert.|Gewitter gibt es nur selten. Schneller: die Wettermaschine (erstes Mal gratis, dann 200 $).|Bei Gewitter taucht eine Burgspitze mit leuchtendem Schwert im See auf. Schnapp es dir!|Nimm das Schwert mit – du brauchst es für Teil 2.","Knight Outfit",{g:SW,l:[["Hinweis","Sword_clue.jpg"],["Schwert","Lake_sword.jpg"]]});
+add("r",I,"Teil 2: Der Tresor","Ganz im Norden von Mountain Island","Hol dir ein Boot (auf der kleinen Insel ganz links).|Fahr ganz in den Norden von Mountain Island: In der Klippe auf Meereshöhe ist eine versteckte Höhle.|Dort wartet ein Geisterritter. Steck dein leuchtendes Schwert in die Lücke im Boden zwischen den falschen Schwertern.|Die Tür geht auf: Truhe mit 3 Geschenken, Ghost Knight Outfit (anfassen) und das Golden-Sceptre-Artefakt.","Erfolg, Ghost Knight Outfit",{g:SW,l:[["Höhle","The_Sword_Cave_1.png"],["Tresor","Vault.jpg"]]});
+add("r",I,"Start beim Archäologen","Jungle Island","Sprich mit dem Archäologen. Er braucht 4 Schriftrollen, um die Tür zu den Prüfungen zu öffnen.|Du bekommst einen Schlüssel für die Schriftrollen-Truhen.|An der Wand vor ihm siehst du, wo die 4 Schriftrollen sind.","Schlüssel",{g:AT,l:[["Wo ist er?","Archaeologist_Room_Location.PNG"],["Karte der Schriftrollen","Scroll_Locations.png"]]});
+add("r",I,"Schriftrolle 1: Enten-Höhle","Höhle mitten in einem See","Spring in den Höhleneingang mitten im See.|Du landest bei vielen Enten-Schwimmringen. Setz dich in einen und finde 3 Knöpfe in der Höhle.|Dann kommt eine Brücke. Geh rüber und hau den Amethyst an der Wand mit der Spitzhacke kaputt.|Nimm den Amethyst mit (Museums-Artefakt!).|Fahr mit dem Boot den Fluss runter: rechts steht die Truhe mit der Schriftrolle.","Schriftrolle + Amethyst",{g:AT,l:[["Eingang","Duck_Pool_Floaties_Enterance_Map.PNG"],["Knöpfe","Duck_Pool_Floaties_Cave_Buttons.PNG"]]});
+add("r",I,"Schriftrolle 2: Bomben-Höhle","Hoch oben am Berg (rechte Seite)","In der Höhle ist in der Mitte ein Loch im Wasser.|Nimm eine Bombe in eine Hand, halt dich mit der anderen an der Seilrutsche fest.|Über dem Loch die Bombe loslassen. Das 3-mal machen.|Ein neuer Höhlenteil geht auf: Truhe mit Schriftrolle.|Hau mit der Spitzhacke den Rubin ab (Artefakt).","Schriftrolle + Rubin",{g:AT,l:[["Eingang","Bomb_Cave_Enterance_Map.PNG"]]});
+add("r",I,"Schriftrolle 3: Parkour-Höhle","Weiter unten am Berg","Stein-Weg links: Die Steine fallen kurz nach dem Draufspringen – schnell rüber!|Wasserrohre: Warte, bis das Wasser aufhört zu spritzen, dann los.|Vier Trampoline: von einem zum nächsten hüpfen. Am Ende: Truhe mit Schriftrolle.|Holzgerüst nach unten klettern. Am Ende steht eine große Kerze: Candle Hat!|Mit der Seilrutsche zurück zum Eingang.","Schriftrolle + Candle Hat",{g:AT,l:[["Eingang","Parkour_Cave_Enterance_Map.PNG"]]});
+add("r",I,"Schriftrolle 4: Vasen-Höhle","Unter der grünen Brücke (am besten mit Boot)","Zerschlag die Vasen, bis du den runden Stein mit der SONNE findest. Setz ihn an die Tür.|Drei Bilder leuchten auf. Such die drei runden Steine mit diesen Bildern.|Setz sie in genau der Reihenfolge an die Wand, wie sie aufgeleuchtet haben. (Die Reihenfolge ist jedes Mal anders!)|Mit dem Boot den Fluss runter zur Truhe.|Links neben der Truhe: Jade mit der Spitzhacke abbauen (Artefakt).","Schriftrolle + Jade",{g:AT,l:[["Eingang","Vases_Cave_Enterance_Map.PNG"],["Sonnen-Stein","Vases_Cave_Puzzle1_Solution.PNG"]]});
+add("r",I,"Der Trial Hat","Loch neben der Riesen-Statue (Dschungel)","Bring alle 4 Schriftrollen zum Archäologen.|Spring ins Loch neben der Riesen-Statue.|Hüpf über Krokodile, Baumstämme und zwei Inseln auf die andere Seite.|Sprich mit der Archäologin RECHTS (Stern über dem Kopf): Trial Hat!|Strudel: Warte, bis das Floß nah ist, spring drauf, und kurz vor der anderen Seite wieder runter.|Mit dem Aufzug raus und zurück zum ersten Archäologen – die Tür geht auf.","Trial Hat",{g:AT,l:[["Eingang","Trial_Hat_Cave_Entrance.PNG"],["Strudel","Trial_Hat_Cave_Obstacle2.PNG"]]});
+add("r",I,"1. Prüfung: Säulen","Mit Trial Hat","Setz den Trial Hat auf (Kleiderschrank im Gebäude oder Truhe im ersten Prüfungsraum).|Zünde die vier Säulen mit der Kraft vom Hut in der richtigen Reihenfolge an.|Hinter einer Säule: Geschenk mit Ancient Armour Hose.","Ancient Armour Hose",{g:AT,l:[["Lösung","First_Trial_Room_Solution.png"]]});
+add("r",I,"2. Prüfung: Unsichtbarer Weg","Mit Trial Hat","Der Weg ist unsichtbar!|Benutz die Kraft vom Hut an den Säulen – dann sieht man kurz ein Stück Weg.|Schritt für Schritt rübergehen.|Hinter der Archäologin: Ancient Armour Shirt.","Ancient Armour Shirt",{g:AT,l:[["Bild","Second_Trial_Room.PNG"]]});
+add("r",I,"3. Prüfung: Steigende Kreise","Mit Trial Hat","Stell dich auf den grauen Kreis nah an der Tür.|Triff den Schalter bei der Archäologin mit der Hut-Kraft – dein Kreis fährt hoch.|Such den nächsten Schalter, triff ihn und hüpf rüber, bevor der neue Kreis höher ist als deiner.|So weiter bis ganz oben.|Hinter dem Wasser neben der Eingangstür: Ancient Armour Helm.","Ancient Armour Helm",{g:AT,l:[["Schalter","Third_Trial_Activators.png"]]});
+add("r",I,"4. Prüfung: Hoverboard-Rennen","Mit Trial Hat","Gewinne das Rennen mit dem alten Hoverboard.|Tipp: Unterwegs hinter grünen Kristallen ist eine Tür zum Gemmy-Dorf mit dem Gemstone Hat.","Ancient Hoverboard",{g:AT,l:[["Bild","Fourth_Trial_Room.PNG"]]});
+const btn=[["Knopf 1: U-Bahn","City Island","Im U-Bahn-Tunnel zwischen der Station bei den Schatzsuchern und der Station beim Krankenhaus."],["Knopf 2: Unter der Brücke","Beim Freizeitpark","Unter dem Brücken-Steg nah am Freizeitpark."],["Knopf 3: Am Baum","Über der Mine","Über den Minen, hinten an einem Baum."],["Knopf 4: Dschungel-Haus","Dschungel-Dorf","In einem Haus mit einer Rocket-Car-Zeichnung, hinter Kisten."],["Knopf 5: Wohnung","City Island","In einer Wohnung hinter den Schatzsuchern."],["Knopf 6: Unter Wasser","Residential Island","Unter Wasser beim Jet-Ski-Rennen."],["Knopf 7: Die Insel","Taucht auf","Kommt erst, wenn die ersten 6 gedrückt sind: Eine Insel steigt aus dem Boden. Drück den Knopf – eine Riesenkrabbe tanzt!"]];
+btn.forEach(x=>add("r",I,x[0],x[1],x[2],"Alle 7 = Dancing Crab Hat",{g:BT}));
+/* GESCHENKE – jedes einzeln */
+const P=[
+[I,"Residential Island",[
+"1|Omas Haus|Erstes Zimmer oben an der Treppe.|35 $",
+"2|Jelly Road|Auf der Veranda vom grünen Haus neben Jelly Man.|35 $",
+"3|Knowledge Street|Rotes Haus hinter Jelly Man, erstes Zimmer oben an der Treppe.|85 $",
+"4|Knowledge Street|Hinter dem blauen Haus neben der Post.|45 $",
+"5|Sandy Street|Zwischen dem gelben Haus am Spielplatz und seiner Garage.|45 $",
+"6|Einkaufszentrum|In der Lebensmittel-Abteilung neben den Eistruhen.|50 $",
+"7|Einkaufszentrum|Im Schuhladen im 2. Stock hinter den Regalen.|45 $",
+"8|Einkaufszentrum|In der Herren-Toilette im 2. Stock vor den Waschbecken.|100 $",
+"9|Leuchtturm|Hinter dem Leuchtturm ganz im Südosten der Insel.|85 $",
+"10|Rennstrecken-Hügel|Am Fuß vom Berg im Südosten die Trampoline hochhüpfen – ganz oben kurz vor dem Katapult.|45 $",
+"11|Bahngleise|Am Fuß vom Brückenpfeiler im Wasser, der am nächsten an Residential Island ist.|75 $",
+"12|Geburtstagshaus|Die Wobbly-Mama versperrt die Treppe.|Geh in den Raum unter der Treppe zum Sicherungskasten.|Nimm die Batterie heraus – die Mama läuft weg.|Jetzt die Treppe hoch: oben liegt das Geschenk.|Clown Car",
+"13|Jelly Mans Haus|Geh hinten in den Keller zum Tor der Werkstatt und drück den Knopf.|Die Düse in der Werkstatt schießt dich hoch zu den Förderbändern.|Dort ist ein Portal zu einem Raum mit Hüpf-Plattformen.|50 $"]],
+[I,"City Island",[
+"14|Hafen|Auf dem untersten Pfeiler der Zugbrücke zwischen City und Residential, nah am Freizeitpark.|75 $",
+"15|Flugzeugträger|Oben auf der Rampe am Turm.|95 $",
+"16|Hafen|Ganz vorne am Kran unten rechts.|35 $",
+"17|Hafen|Zwischen zwei Containern auf dem Schiff ganz rechts.|35 $",
+"18|Hafen|Neben einem grünen Container, wo die Zug-Waggons stehen.|35 $",
+"19|Hafen|Hinter dem Schuppen mit den Rennautos.|50 $",
+"20|Hafen|Vom Hafen aus den Zugtunnel hoch.|50 $",
+"21|Bahnhof|Im Büro.|35 $",
+"22|Polizei|In der zweiten Gefängniszelle von rechts.|50 $",
+"23|U-Bahn beim Krankenhaus|In der letzten Kabine der Damentoilette.|100 $",
+"24|Krankenhaus|2. Stock, ganz hinten im Gang, letzter Raum rechts.|75 $",
+"25|Kino|Im rechten Eingang zur Leinwand.|35 $",
+"26|RubberBandGames-Büro|Oben in einer Arbeitsnische hinter dem Aufzug.|50 $",
+"27|Feuerwache|2. Stock neben dem Getränkeautomaten.|45 $",
+"28|Lackiererei|Im Büro.|45 $",
+"29|Innenstadt|In der Tankstelle neben Wobbly Pizza.|45 $",
+"30|Pfandhaus|In der Gasse hinter dem Pfandhaus.|35 $",
+"31|Innenstadt|Weiter hinten in der Gasse, kurz vor dem Rathaus.|35 $",
+"32|Schwimmbad|In den Duschen der linken Umkleide.|35 $",
+"33|Freizeitpark|In einem Stand neben dem Autoscooter.|35 $",
+"34|Wobbly TV|Oben auf dem Dach.|35 $",
+"35|Innenstadt|Auf dem Dach vom korallenroten Haus mit der Seilrutsche.|35 $",
+"36|Innenstadt|Auf dem Dach vom rechten der hohen blauen Hochhäuser.|35 $",
+"37|Innenstadt|Auf dem Sims vom linken der hohen blauen Hochhäuser.|50 $",
+"38|Victoria Road|In der Garage der linken Villa.|35 $",
+"39|Disaster Drive|Im Schlafzimmer der mittleren Villa (da baut ein Wobbly ein Rennauto).|35 $",
+"40|Disaster Drive|Im Bad der rechten Villa (davor steht ein Lieferwagen).|75 $",
+"41|Wobbly TV|Fahr in den 2. Stock, in den Raum neben dem Aufzug.|Nimm das Quiz-Poster von der Wand – dahinter ist ein Knopf.|Drück ihn: der oberste Stock geht auf, dort liegt das Geschenk.|Limo",
+"42|Kunst-Studio|Im Studio das Lineal hochklettern, aufs Dach vom Büro, hinter das Federmäppchen.|30 $",
+"43|Bank|Nur nachts! Im Pausenraum der Mitarbeiter neben der Küchenzeile.|Du kommst nur rein, wenn du die Aufgabe „A Bank Un'Robbery“ gestartet hast.|30 $",
+"44|Rathaus|Hol den Schlüssel aus dem Schlafzimmer des Bürgermeisters.|Schließ damit die verschlossene Tür in seinem Büro auf.|Geld"]],
+[I,"Farm Island",[
+"45|Südliches Bauernhaus|Im Badezimmer.|45 $",
+"46|Südliche Scheune|Auf einer oberen Plattform. Am leichtesten mit Jetpack oder anderer Flug-Kleidung.|75 $",
+"47|Mittlere Farm|Im Pferdestall.|45 $",
+"48|Windmühle|Halt dich an den Flügeln fest und lass dich mit hochdrehen – oben an der Spitze liegt es.|Geld",
+"49|Felder|Im zweiten Zelt rechts, wenn du vom kaufbaren Bauernhaus kommst.|Geld"]],
+[I,"Mountain Island",[
+"50|Gelbes Haus|Im 2. Schlafzimmer vom gelben Haus neben dem Möbel-Lieferjob.|95 $",
+"51|Werkstatt|Hinter dem Mechaniker.|45 $",
+"52|Tankstelle|Links neben der Tankstelle.|75 $",
+"53|Flughafen|Im westlichen Hangar (von vorne gesehen der rechte).|95 $",
+"54|Berg|Auf dem Plateau an der Nordseite vom Berg.|200 $",
+"55|Schwert-Tresor|In der Truhe, wenn du das Schwert-Höhlen-Rätsel geschafft hast (Truhe hat 3 Geschenke: Nr. 55, 56, 57).|50 $",
+"56|Schwert-Tresor|Zweites Geschenk aus der Tresor-Truhe.|50 $",
+"57|Schwert-Tresor|Drittes Geschenk aus der Tresor-Truhe.|50 $",
+"58|Eishöhle|Spring beim Pinguin-Abschnitt in irgendein Loch.|Wenn der Tunnel flach wird und drei Tunnel nebeneinander sind: nimm den mittleren.|Geld",
+"59|Wetterstation|Im kaputten Aufzugsschacht, erreichbar vom obersten Stock.|Electrified Hair",
+"60|Spukhaus|Während Detektiv-Mission 6 im Keller vom Spukhaus.|Geld",
+"61|Rodelbahn|In der zweiten Kurve.|30 $",
+"62|Mountain Lab|Rechts neben dem Aufzug-Mechanismus, wenn du durch die großen Tore kommst.|45 $",
+"63|Mountain Lab|Auf der roten Plattform im Aufzugsschacht – nur erreichbar, wenn der Aufzug fährt.|100 $",
+"64|Mountain Lab|Oben auf dem mittleren Paletten-Stapel.|35 $",
+"65|Mountain Lab|Hinter der Schrumpfmaschine.|50 $",
+"66|Schrumpf-Labor (klein)|Am Anfang vom Flaschen-Labyrinth ein Stück zurückgehen: oberes Regal vom mittleren Tisch.|50 $",
+"67|Schrumpf-Labor (klein)|Versteckt im Bücherstapel auf dem Globus-Tisch.|50 $",
+"68|Schrumpf-Labor (klein)|Vor dem Loch mit dem Spinnennetz, rechts neben den Flaschen im Schrank.|50 $",
+"69|Schrumpf-Labor (klein)|Auf der untersten Ebene vom Bretter-und-Nägel-Abschnitt.|75 $",
+"70|Mountain Lab|Im Bereich nur mit Laborkittel zwei Etagen hoch, bei den Alien-Beweisen.|50 $ + Secret Service Glasses",
+"71|Mountain Lab|Auf der gleichen Etage im Raketen-Beobachtungsraum.|45 $"]],
+[I,"Dschungel",[
+"72|Wobbly-Sphinx|Zwischen den Beinen der Wobbly-Sphinx ganz oben auf der Insel.|100 $",
+"73|Wasserfall-Rätsel|Nach dem ersten Teil (Statuen-Rätsel) im Tunnel.|100 $",
+"74|Wasserfall-Rätsel|Nach dem zweiten Teil (grüne Kugel), kurz vor dem Ausgang.|Devil Outfit",
+"75|Hügel|In einem Gebäude oben auf dem Hügel, nicht weit vom Schatzsucher-Stand.|95 $",
+"76|Weg zum Tempel|In den Büschen am Anfang vom Weg zum großen Tempel, etwas dahinter.|85 $",
+"77|Heißluftballon|Da, wo der Korb vom Heißluftballon steht.|35 $",
+"78|Tempel: Licht-Raum|In der linken Tür beim Licht-Rätsel.|Explorer Hat",
+"79|Tempel: Kugel-Raum|Gleich links, wenn du in den Raum mit Kugel und Zahnrädern kommst – hinter Töpfen.|10 $",
+"80|Tempel: Kugel-Raum|Gleiche Truhe wie Nr. 79.|Mummy Bottom",
+"81|Tempel: Felsbrocken|Rechts neben dem Start vom Felsbrocken-Lauf.|Explorer Top",
+"82|Tempel: Labyrinth|Nach dem Felsbrocken-Weg die erste links – ein Gang führt zu dieser Truhe (Nr. 82–84).|5 $",
+"83|Tempel: Labyrinth|Gleiche Truhe wie Nr. 82.|5 $",
+"84|Tempel: Labyrinth|Gleiche Truhe wie Nr. 82.|Mummy Top",
+"85|Tempel: Labyrinth|Am Ende vom Labyrinth, die Weiter-Tür ist links.|Explorer Pants",
+"86|Tempel: Merk-Raum|Ganz hinten im Merk-Raum, gegenüber vom Eingang.|10 $",
+"87|Tempel: Merk-Raum|Gleiche Truhe wie Nr. 86.|Mummy Hat",
+"88|Tempel: Schatzraum|Linke Truhe nach dem Merk-Rätsel (Nr. 88–90).|5 $",
+"89|Tempel: Schatzraum|Linke Truhe.|5 $",
+"90|Tempel: Schatzraum|Linke Truhe.|5 $",
+"91|Tempel: Schatzraum|Rechte Truhe nach dem Merk-Rätsel (Nr. 91–93).|5 $",
+"92|Tempel: Schatzraum|Rechte Truhe.|5 $",
+"93|Tempel: Schatzraum|Rechte Truhe.|5 $"]],
+[I,"Mansion & Paradise Island",[
+"94|Rote Villa|Im Heckenlabyrinth.|45 $",
+"95|Rote Villa|Im ersten Gewächshaus hinter der Villa.|45 $",
+"96|Taxi-Job|Auf dem Balkon oben am rosa Haus neben dem Taxi-Job.|50 $",
+"97|Autohaus|Hinter dem Müllcontainer der Werkstatt beim Autohaus.|45 $",
+"98|Beachside Boutique|Neben dem Pool hinter dem Kleiderladen.|35 $",
+"99|Observatorium|Hinter dem Observatorium.|30 $",
+"100|Golfclub|Hinter der Bar im Clubhaus.|30 $"]],
+[I,"Zug, Trials, Dreamland, Kanal & Zauberer",[
+"101|Zug|Im letzten Wagen vom Zug.|85 $",
+"102|Trials: Parkour-Höhle|Auf einer der unteren Plattformen vom Holzgerüst.|35 $",
+"103|Trials: Trial-Hat-Höhle|Höhle neben der Riesen-Statue: auf der rechten Insel im Raum mit Floß und Krokodilen.|35 $",
+"104|Trials: Trial-Hat-Höhle|Im Raum links, wenn du bei den Archäologen bist.|10 $",
+"105|Trials: Trial-Hat-Höhle|Gleiche Truhe wie Nr. 104.|5 $",
+"106|Trials: Trial-Hat-Höhle|Im Raum rechts von den Archäologen.|10 $",
+"107|Trials: Trial-Hat-Höhle|Gleiche Truhe wie Nr. 106.|5 $",
+"108|Trials: Trial-Hat-Höhle|Neben dem Aufzug nach dem Strudel.|Frog Hat",
+"109|Trials: 1. Prüfung|Hinter einer Säule.|Ancient Armour Hose",
+"110|Trials: 2. Prüfung|Hinter der Archäologin.|Ancient Armour Shirt",
+"111|Trials: 3. Prüfung|Versteckt hinter dem Wasser, neben der Tür, durch die du reinkommst.|Ancient Armour Helm",
+"112|Dreamland|Hinter dem Schloss.|",
+"113|Dreamland|Im Zimmer des Königs im Schloss, gleich links.|Dream King Outfit",
+"114|Kanal: Hauptkanal|Hinter gestapelten Kisten in einer Ecke – noch bevor du die Rohre reparierst.|",
+"115|Kanal: Hauptkanal|Erst alle kaputten Rohre reparieren.|Dann hinter der verschlossenen Tür (Hauptkanal vom Hafen aus) hinter den Kisten in der Ecke.|",
+"116|Kanal vor Omas Haus|Wasch den Wackelpudding mit dem Reinigungsgerät ab – das Geschenk ist in der Ecke.|",
+"117|Kanal vor der Feuerwache|Einfach holen – die Feuer tun dir nichts.|",
+"118|Kanal vor der Disco|Nimm am Eingang eine Laterne mit, dann siehst du mehr.|",
+"119|Kanal im Bergtunnel|Füttere den Boiler mit Brennstoff, dann schmilzt das Eis.|Geh durch die Tür direkt links vom Boiler.|",
+"120|Zauberer-Zelt|Hinter den Kisten im Zelt.|"]],
+[S,"Raumstation",[
+"S1|Space Port|Captain's Bridge, untere Ebene unter der Karte.|",
+"S2|Space Port|Hol die Schlüsselkarte hinter der Konsole bei Captain Aurora.|Öffne damit die Tür zum Schwerkraft-Lift.|Das Geschenk ist im Schlafzimmer ihrer Geheimwohnung.|Space Captain Outfit",
+"S3|Space Port|Im Lager beim Parkour von den gelben zu den grünen Würfeln.|",
+"S4|Space Mall|Im Lüftungsschacht der Detektei (SDA) rechts vom Putzroboter.|Detective Biff Hat",
+"S5|Space Mall|Oben auf der Kletterwand im Fitnessstudio.|",
+"S6|Space Mall|Hinter einer Sitzecke in der Südecke von Wobbly Burger.|",
+"S7|Space Mall|Damentoilette, Kabine ganz links.|",
+"S8|Space Mall|Im Raumschiff-Laden im Cockpit vom Frachtschiff.|",
+"S9|Space Mall|Im Frachtraum am hängenden Raumschiff-Teil – mit Parkour.|",
+"S10|Space Hotel|Mittlere Etage, im Grasfleck beim Roboter, der aus dem Fenster schaut.|",
+"S11|Space Hotel|Auf einer hohen runden Plattform in der Disco Play Zone.|Disco Ball Helmet",
+"S12|Space Park|Hinter dem Wobbly auf der Bank, kleiner Hügel beim Picknicktisch und rosa Busch.|",
+"S13|Außen an der Station|Auf dem Dach der Space Mall.|",
+"S14|Außen an der Station|Unter dem Satelliten auf dem Dach vom Space Hotel.|",
+"S15|Außen an der Station|Unter dem Space Hotel, über dem Tunnel.|"]],
+[S,"Weiter Weltraum",[
+"W1|Larry's Garage|Unter Larry's Garage.|",
+"W2|Alien-Rätsel-Asteroid|Auf einem schwebenden Asteroiden nördlich und etwas tiefer als der hohle Asteroid mit dem Alien-Rätsel.|",
+"W3|Rettungsschiff|Linke Tür, den Gang ganz runter, im Besprechungsraum.|",
+"W4|Schiffswrack|Kadetten-Mission 2: im 2. Lüftungsschacht-Abschnitt in einem Aufzugsschacht.|",
+"W5|Schiffswrack|Vom seitlichen Loch außen am Wrack, hinter Trümmern.|",
+"W6|Schiffswrack|Im Cockpit vom Wrack.|",
+"W7|Space Diner|Hinter den großen Felsen hinter dem Space Diner.|",
+"W8|Asteroiden-Dorf|Unter dem nördlichen Gewächshaus.|",
+"W9|Asteroiden-Dorf|In der Dusche im Bad vom Farmer-Haus.|",
+"W10|Asteroiden-Dorf|Ins Loch hinter dem Dorf-Schild, die Höhle runter, am Teich vorbei und durch ein weiteres Loch.|",
+"W11|Asteroiden-Dorf|Auf dem höchsten schwebenden Asteroiden über dem Dorf.|",
+"W12|Käfernest|In der Höhle links, wenn du zum großen Käfer gehst.|Bug Nest Outfit",
+"W13|Roboter-Fabrik|Erster Schleich-Abschnitt, rechts vom 2. Roboter.|",
+"W14|Roboter-Fabrik|Unter der Rampe im zweiten Schleich-Raum – einmal ganz herumlaufen.|",
+"W15|Roboter-Fabrik|Beim Roboter-Zusammenbauen durch die mittlere Tür, rechte Ecke.|",
+"W16|Roboter-Fabrik|Beim Schleichen durch die Lüftung: links, wenn du aus dem Schacht in der Wand kommst.|",
+"W17|Erfinder-Haus|Obere Etage, erreichbar über einen Hüpf-Busch.|Space Hermit Outfit",
+"W18|Emporium|Auf einem hinteren Dach vom Emporium.|",
+"W19|Mine-Asteroid|Am Ende vom Solarpanel-Weg.|",
+"W20|Kantine|Oben auf der Tür vom Kantinen-Ausgang – mit einem Hüpf-Busch.|",
+"W21|Gelbes Baugebäude|Am Ende vom Parkour drinnen, in einem Schaltpult.|",
+"W22|Obere Minen|Einen Weg neben dem Bohr-Fahrzeug runter, dahinter.|",
+"W23|Garten-Kuppel|Hinter einer Rampe in der Garten-Kuppel vom Mine-Asteroiden.|",
+"W24|Garten-Kuppel|Hinter dem Wasserfall in der Void-Plant-Höhle, unterer Teil.|",
+"W25|Mine-Asteroid|Da, wo die Zug-Röhre zur Garten-Kuppel anschließt.|"]],
+[S,"Kristallhöhlen & Missionen",[
+"K1|Kristallhöhle|Erster Parkour-Raum (Büsche, Kakteen): auf den höchsten Kristall-Balken.|Nach Nordwesten bis zur Wand laufen.|Runterfallen zum beleuchteten Höhleneingang.|Mysterious Crystal Pants",
+"K2|Kristallhöhle|Zweiter Parkour-Abschnitt: hinter zwei blauen Kristallen – die mit einer Axt kaputt machen.|",
+"K3|Kristallhöhle|Zweiter Parkour-Abschnitt: hinter einer Ranken-Wand. Die verschwindet mit einer Schlaf-Beere.|Mysterious Crystal Top",
+"K4|Kristallhöhle|Im weißen Kristall-Raum den linken Gang nehmen.|Drei weiße Kristalle in dieser Reihenfolge hauen: Rechts, Links, Mitte, Links, Rechts.|Dann den schweren Hindernis-Parcours schaffen. (Zählt nicht beim Zähler.)|Mysterious Crystal Pet",
+"K5|Kristallhöhle|Folge den Irrlichtern, bis du links einen schmalen Gang siehst – hoch zu einer Nische.|Mysterious Crystal Hat",
+"K6|Kristallhöhle|Belohnung, wenn du den Weltraum-Kristall besiegt hast.|Mysterious Crystal Ship",
+"A1|Kadetten 03: Alien-Prüfungen|3. Prüfung: runterfallen, unter der rechten Seite, wenn die Blöcke aufgehen.|",
+"A2|Kadetten 03: Alien-Prüfungen|4. Prüfung: kleine Spalte hinter dem normalen Weg, wenn der zweite Lift hochfährt.|Multidimensional Block Outfit",
+"M1|Detektiv 04: Der Mond|Im Zelt links vom Start, im Nordosten.|Boris Hair",
+"M2|Detektiv 04: Der Mond|In der Käse-Höhle hinter dem großen Felsen ganz im Süden rechts.|Cheese Hat",
+"M3|Detektiv 04: Der Mond|In der zuletzt freigeschalteten Mondbasis-Kapsel.|"]]
+];
+P.forEach(([w,grp,list])=>list.forEach(s=>{const a=s.split("|"),b=a.pop();add("g",w,"Nr. "+a[0]+" · "+a[1],a[1],a.slice(2).join("|"),b||"Überraschung",{g:grp})}));
+add("g",I,"50 Geschenke gesammelt","Belohnung","Sammle 50 Geschenke auf Wobbly Island.","Present Hat",{g:"Belohnungen fürs Sammeln"});
+add("g",I,"100 Geschenke gesammelt","Belohnung","Sammle 100 Geschenke auf Wobbly Island.","Propeller Cap (3 Farben)",{g:"Belohnungen fürs Sammeln"});
+add("g",I,"Alle 120 Geschenke","Belohnung","Sammle alle 120 auf Wobbly Island. Danach erscheint ein Portal zu einem Raum mit 7 Portalen zu verschiedenen Orten!","Wizards Magic Cape",{g:"Belohnungen fürs Sammeln"});
+add("g",S,"Alle Weltraum-Geschenke","Belohnung","Sammle alle 50 zählenden Weltraum-Geschenke (K4 zählt nicht mit).","Wizards Ship – eins der schnellsten Schiffe",{g:"Belohnungen fürs Sammeln"});
+/* FAHRZEUGE */
+add("v",I,"Rocket Car","City Island, Hafen","Im offenen roten Container am rechten senkrechten Steg.","Rocket Car");
+add("v",I,"Motor Chopper","Farm Island","In einem Schuppen neben der Windmühle. Einfach damit interagieren.","Motor Chopper");
+add("v",I,"Hamster Ball","Mountain Lab, Schrumpf-Labor","Du musst klein sein. Drück den Knopf beim Kistenstapel, dann geht der Ventilator aus. Kletter die Kisten hoch und kriech in den Lüftungsschacht.","Hamster Ball – geht im Wasser nicht weg");
+add("v",I,"Toxic Waste Car","Kraftwerk, Gooey Louies Zuhause","Louie wohnt im Schornstein. Beim Giftmüll-Job geht er weg zur Futterstelle am Steinbruch. Dann siehst du Fässer mit dem Autoschlüssel.","Toxic Waste Car");
+add("v",I,"Sofa Car","Dreamland","Hol die Glühbirne aus dem obersten Stock vom Schloss und bring sie zum Sofa, während der Wecker klingelt.","Sofa Car");
+add("v",I,"Rocket Bike","Wobbly Space Center","Geh in das Gebäude unter der Rakete und sprich mit dem Wobbly drinnen.","Rocket Bike");
+add("v",I,"Ancient Wobbly Segway","Tempel, Geheimraum","Nach dem letzten Merk-Rätsel fährst du mit dem Aufzug Richtung Ausgang. Wenn er hochfährt, spring schnell in den Raum, der auftaucht.","Ancient Wobbly Segway");
+add("v",I,"UFEgg","Labor","Wenn das UFO schon freigeschaltet ist: Misch noch ein Treibstoff-Rezept (Tipp am Schwarzen Brett) und bring es den UFO-Wissenschaftlern.","UFEgg – nur im Labor fahrbar");
+add("v",I,"Water Balloon Tank","Job: Feuerwehr","Mach den Feuerwehr-Job.","Water Balloon Tank");
+add("v",I,"Ancient Hoverboard","Ancient Wobbly Trials","Schaff alle vier Prüfungen. Bei der 4. fährst du ein Hoverboard-Rennen.","Ancient Hoverboard");
+add("v",S,"Mysterious Crystal Ship","Weltraum, Schwarzes Loch","Schaff das Kristall-Rätsel hinter dem Schwarzen Loch bis zum Ende. Das letzte Geschenk dort gibt das Schiff.","Mysterious Crystal Ship");
+
+/* KLEIDUNG */
+add("k",I,"Devil Outfit","Dschungel, Wasserfall-Rätsel","Das zweite Geschenk im Wasserfall-Rätsel, kurz vor dem Ausgang.","Devil Outfit");
+add("k",I,"Explorer Outfit (3 Teile)","Tempel-Rätsel","Drei Truhen: im linken Raum beim Licht-Rätsel, rechts neben der Kugel-Tür vor dem Felsbrocken-Lauf, und am Ende vom richtigen Weg im Labyrinth.","Explorer Hut, Oberteil und Hose");
+add("k",I,"Mummy Outfit (3 Teile)","Tempel-Rätsel","Drei Truhen: links im Raum mit Kugel und Rädern, in einer Sackgasse im Labyrinth, und ganz hinten im Merk-Raum.","Mumien Hut, Oberteil und Hose");
+add("k",I,"Secret Service Glasses","Mountain Lab","Fahr mit dem Aufzug im Labor zwei Etagen hoch. Das Geschenk liegt vor den Überwachungs-Bildschirmen.","Secret Service Glasses");
+add("k",I,"Ancient Armour (3 Teile)","Ancient Wobbly Trials","Hose: 1. Prüfungsraum hinter einer Säule. Shirt: 2. Raum hinter der Archäologin. Helm: 3. Raum, versteckt hinter dem Wasser neben der Eingangstür.","Ancient Armour");
+add("k",I,"Electrified Hair","Wetterstation","Im Aufzugsschacht. Spring durchs Dach und geh durch die Türen im 2. Stock.","Electrified Hair");
+add("k",I,"Dream King Outfit","Dreamland, Thronsaal","Gleich links, wenn du in den Thronsaal kommst.","Dream King Outfit");
+add("k",I,"Mayor's Outfit","Rathaus","Nimm den Schlüssel aus einem Bürgermeister-Büro und schließ damit das andere Büro auf.","Mayor's Outfit");
+add("k",I,"Candle Hat","Ancient Trials, Schriftrolle 3","Am Ende vom Kletter-Parcours steht eine große Kerze. Damit interagieren!","Candle Hat");
+add("k",I,"Frog Hat","Ancient Trials, Höhle","Unter der Erde, wo du den Trial Hat findest – am Ausgangs-Aufzug hinter dem Strudel.","Frog Hat");
+add("k",I,"Gemstone Hat","Ancient Trials, Hoverboard-Rennen","Beim Hoverboard-Fluchtrennen führt hinter grünen Kristallen eine Tür zu einem Gemmy-Dorf. Interagiere mit dem Hut auf dem Sockel.","Gemstone Hat");
+add("k",I,"Sloth Hat","Dschungel","Auf einer Brücke zwischen zwei Klippen, vor der Kreuzung hinter der Air Base. Interagiere mit dem Faultier an der Seite.","Sloth Hat");
+add("k",I,"Knight Outfit","Dschungel, See am Wasserfall-Fluss","Bei Gewitter steigt ein leuchtendes Schwert aus dem See. Schnapp es dir! Gewitter kannst du auch mit der Wettermaschine machen.","Knight Outfit");
+add("k",I,"Ghost Knight Outfit","Mountain Island, Nordküste","Bring das leuchtende Schwert in eine Höhle an der Nordküste (nur per Boot oder Flug). Steck es in den Schlitz beim Geisterritter.","Ghost Knight Outfit");
+add("k",I,"Dinosaur Pants","Dschungel, erster Wasserfall","Auf einer kleinen Fluss-Insel mitten im Fluss. Interagiere mit dem Dino.","Dinosaur Pants");
+add("k",I,"Globe Hat","Mountain Lab, Schrumpf-Labor","Sei klein, fahr mit dem Aufzug zum Globus-Tisch, drück den oberen Knopf und lösch mit den Schläuchen alle Feuer.","Globe Hat");
+add("k",I,"Quizmaster Outfit","Wobbly-TV-Gebäude","Gewinn das Wonderful Wobbly Quiz. Ist ein Zufallspreis.","Quizmaster Outfit");
+add("k",I,"Goopy Costume","Kraftwerk","Geh aus Gooey Louies Zuhause im Schornstein raus.","Goopy Costume");
+add("k",I,"Super Jelly Suit","Jelly Mans Keller","Zieh dich als Jelly Man an und nimm die Geheimtür in seiner Keller-Höhle.","Super Jelly Suit");
+add("k",I,"Arctic Explorer","Eishöhle, Eingang","Interagiere mit dem Rucksack neben dem eingefrorenen Wobbly.","Arctic Explorer");
+add("k",I,"Frozen Wobbly","Eishöhle, Eingang","Befrei den eingefrorenen Wobbly: Tipp ihn mit einer Fackel aus dem Dschungel-Tempel an.","Frozen Wobbly");
+add("k",I,"Cleaning Wobbly","RubberBandGames-Studio","Geh im Eingangsbereich ins Badezimmer hinter dem Empfang.","Cleaning Wobbly");
+add("k",I,"Cardboard Armor","Residential Island","In der Garage eines gelben Hauses. Interagiere mit dem Rüstungsständer.","Cardboard Armor");
+add("k",I,"Ice Cream Scoop Hat","Job: Eisverkäufer","Drück einen der drei Eis-Knöpfe und stell dich drunter, damit die Kugel auf deinem Kopf landet.","Ice Cream Scoop Hat");
+add("k",I,"Tornado Outfit","Sturm-Fallschirmsprung","Lande beim Sturm-Fallschirmsprung auf dem Flugzeugträger und sprich mit dem Wobbly dort.","Tornado Outfit");
+add("k",I,"Bed Salesman Outfit","Dreamland, Wolkenrand","Am Rand der Wolke führt ein Hüpf-Abschnitt zu einem Portal.","Bed Salesman Outfit");
+add("k",I,"Sewer Monster Outfit","U-Bahn beim Krankenhaus","Geh den linken Tunnel hoch, an einer vernagelten Tür vorbei. Weiter oben mit der Axt das Hindernis kaputt machen. Bring den Monstern Kuchen aus dem Café im Einkaufszentrum.","Sewer Monster Outfit");
+add("k",I,"Pottery Armour","Kanal nördlich vom Leuchtturm","Setz den Trial Hat auf und aktivier die alte Wobbly-Säule. Ein Raum taucht auf.","Pottery Armour");
+add("k",I,"Lilly Pad Hat","Deep In The Sewers","Spring zwischen den roten Türen vom Steg ins Wasser und schwimm zur Wand unter einer Tür – dort ist ein Geheimraum.","Lilly Pad Hat");
+add("k",I,"Golden Banana Top","Tempel","Im Gang nach dem Felsbrocken-Lauf. Mit dem Trial Hat zeigst du eine geheime Kammer.","Golden Banana Top");
+add("k",I,"Space Center Uniform","Wobbly Space Center","Durch das offene Fenster über der Ausgangstür der Führerschein-Prüfung.","Space Center Uniform");
+add("k",I,"Scientist Outfit","UFO-Schlüssel","Finde alle Teile vom UFO-Schlüssel.","Scientist Outfit");
+add("k",I,"Moon Boots","Observatorium","Knack den Code im Observatorium.","Moon Boots – damit springst du hoch!");
+add("k",I,"Alien Outfit","Job: Pizza-Lieferant","Mach den Pizza-Job.","Alien Outfit");
+add("k",I,"Homemade Scary Masks (3)","Aufgabe: A Freaky Flashlight","Schaff die Aufgabe „A Freaky Flashlight“.","Drei gruselige Masken");
+add("k",I,"Weihnachts-Outfits","Nur im Winter-Event","Für je 10 kaputte Schneemänner oder je 10 Zuckerstangen, die du zu den Elfen bringst, gibt es ein Teil (Santa, Elf, Rentier-Pulli, Weihnachtsbaum und mehr). Ändert sich jedes Jahr.","Viele Weihnachts-Kostüme");
+add("k",S,"Space Captain Outfit","Raumstation","Hol die Schlüsselkarte hinter der Konsole bei Captain Aurora, öffne die Tür zum Schwerkraft-Lift und finde das Geschenk in ihrem Zimmer.","Space Captain Outfit");
+add("k",S,"Detective Biff Hat","Space Detective Agency","Kriech in den Lüftungsschacht an der Westwand.","Detective Biff Hat");
+add("k",S,"Disco Ball Helmet","Disco Play Zone","Auf einer hohen runden Plattform.","Disco Ball Helmet");
+add("k",S,"Bug Nest Outfit","Bug's Nest","Durch einen Gang hinter einer Dachstütze, links vom großen Käfer.","Bug Nest Outfit");
+add("k",S,"Space Hermit Outfit","Haus vom Weltraum-Einsiedler","Fahr mit dem Lift hoch und spring auf einen Busch, um zur Teleskop-Plattform zu kommen.","Space Hermit Outfit");
+add("k",S,"Boris Hair","Der Mond","Nördlich vom Trümmer-Tal, in einem Zelt an den Felsen.","Boris Hair");
+add("k",S,"Cheese Hat","Der Mond","In einer Käse-Höhle im Süden.","Cheese Hat");
+add("k",S,"Multidimensional Block Outfit","Kadetten-Mission 3, Alien-Prüfung 4","Nachdem der zweite Lift hochfährt, in einer Spalte hinter dem normalen Weg.","Multidimensional Block Outfit");
+add("k",S,"Mysterious Crystal Outfit (3 Teile)","Kristallhöhle im Schwarzen Loch","Hose: 1. Parkour-Raum, vom höchsten Kristall-Balken nach Nordwesten zur Wand, runter zum beleuchteten Eingang. Oberteil: 2. Parkour, hinter einer Ranken-Wand (braucht eine Schlaf-Beere). Hut: folge den Irrlichtern zu einem schmalen Gang an der linken Wand.","Mysterious Crystal Outfit");
+add("k",S,"Cool-Game-Shirt","Mine-Asteroid","Versteckt hinter Würfeln bei der Mission Code Confusion. Bring den Wobbly-Würfel zu den Scan-Würfeln auf dem Weg zur unbenutzten Rakete.","Shirt von einem richtig coolen Spiel");
+add("k",S,"Asteroid Hat","Raumstation","Dreimal am Tag fliegen Asteroiden auf die Station zu. Flieg dann mit einem Raumschiff in einen hinein.","Asteroid Hat");
+
+/* HAUSTIERE */
+add("t",I,"Monster","Job: Giftmüll","Füttere Louie mit 50 Fässern Giftmüll.","Monster");
+add("t",I,"Fancy Chicken","Farm Island, Hühnerstall","Wirf einen Geldsack in den Hühnerstall. Das Huhn mit Zylinder frisst ihn. Tipp: ein 10-$-Sack vom Jelly-Job reicht.","Fancy Chicken zum Kaufen");
+add("t",I,"Ghost","Mine","Bring die leuchtenden Kugeln aus dem Tempel- und Wasserfall-Rätsel zum Mining-Job. Leg sie auf die Sockel hinter einem Erzblock und bring den Grabstein durch die Maschine raus, bevor die Zeit abläuft.","Ghost zum Kaufen");
+add("t",I,"Golf Ball","Paradise Island, Golfplatz","Geh in das letzte Loch vom Golfplatz und interagiere mit dem Haustier daneben.","Golf Ball");
+add("t",I,"Gnome","Farm Island","An der Haustür vom grünen Bauernhaus. Damit interagieren!","Gnome");
+add("t",I,"Outlet Monster","Kraftwerk, oben","Unter einer Glaskuppel. Finde 3 Sicherungen: hinter dem Schaltpult im gleichen Raum, zwischen zwei Säulen im Hauptraum, oben am hinteren Laufsteg. Einsetzen, Knopf drücken.","Outlet Monster");
+add("t",I,"Spider Burger","Job: Burger-Koch","Mach den Burger-Job.","Spider Burger");
+add("t",S,"Copter Bot","Mission Disarmingly Alarming","Hol die Schlüsselkarte aus dem Raum mit dem Lüftungsschacht, schließ die Tür auf und interagiere mit dem Haustier.","Copter Bot");
+add("t",S,"Mysterious Crystal Pet","Kristallhöhle, weißer Raum","Hau drei Kristalle in dieser Reihenfolge: Rechts, Links, Mitte, Links, Rechts. Dann den Hindernis-Parcours schaffen.","Mysterious Crystal Pet");
+
+/* ARTEFAKTE */
+const A=[
+[I,"Museum oben","Archaeologist Costume",[["Fossilised leaf","Schatzkarte vom Händler auf Jungle Island"],["Trilobite fossil","Schatzkarte vom Händler auf Mountain Island"],["Ammonite fossil","Schatzkarte vom Pfandhaus in der City"],["Giant Wobbly Shark tooth","Metalldetektor, Nordstrand von Jungle Island"],["Deep sea creature shell","Metalldetektor, Strand nördlich über die Brücke von der Army Base"]]],
+[I,"Museum Eingang","T Rex Bones Costume",[["Wobblysaurus-Rex arm bone","Schatzkarte vom Pfandhaus"],["Wobblysaurus-Rex skull fragment","Sprenge den rissigen Felsen am Ausgang der Wasserfall-Rätsel"],["Wobblysaurus-Rex leg bone","Schatzkarte vom Händler auf Mountain Island"],["Wobblysaurus-Rex tail bone","Metalldetektor, südlichster Punkt von Farm Island"]]],
+[I,"Steinzeit-Wobblys","Caveman Costume + Cave Man Car",[["First ever Wobbly Pizza","Schatzkarte vom Pfandhaus"],["Prehistoric hunting spear","Schatzkarte vom Pfandhaus"],["Cave dwellers' club","Schatzkarte vom Händler auf Jungle Island"],["Fossilised present","Fahr durch die Heuballen auf Farm Island, bis es auftaucht"],["First wheel","Metalldetektor, unter einem Trampolin am Berg im Südosten von Residential Island"]]],
+[I,"Paradise Island","Golf-Kleidung + Golf Kart",[["El Wobblio's orange-lemonade drink","Balkon im gleichen Block wie die Beachside Boutique"],["Louie's Lunch flower","Höhle unten am Hügel vom Golfclub"],["Emerald Golf Ball","Zerschlag den goldenen Ball auf der Statue vor dem Golfclub"],["Powerful golf club","Schlüssel hinter einer Bank im Heckenlabyrinth der Villa, dann die Golfschläger-Vitrine aufschließen"]]],
+[I,"Dschungel","Ancient Mask",[["Ancient Wobbly Bomb","Tempel-Labyrinth, hinter dem Felsbrocken"],["Jungle tribe mask","Schatzkarte vom Händler auf Jungle Island"],["Venus Flytrap plant","Im Dschungel rund um die Army Base"],["Wobbly Rock model","Schatzkarte vom Händler auf Mountain Island"]]],
+[I,"Höhle","Gemmy-Haustier",[["Giant jade crystal","Höhle unter der Brücke zwischen City und Mountain Island"],["Sapphire crystal cluster","Höhle unten am Hügel vom Golfclub"],["Ruby crystal cluster","Höhle im Osten von Mountain Island"],["Amethyst crystal geode","Bei den Wasserfällen nahe Mountain Town"]]],
+[I,"Kanalisation","Sewer Bike",[["Louie's baby tooth","Gully am Ende eines Hafenstegs in der City"],["Original sewer blueprints","Gully am Labor-Ende der Landebahn vom Mountain Airport"],["Golden toilet","Gully im offenen grünen Teil vom Golfplatz"],["Giant lipstick","Gully unter den Heuballen in der kleinen Scheune auf Farm Island"]]],
+[I,"Schatz-Vitrine","Treasure Chest Shirt",[["Jewelled ancient crown","Schatzkarte vom Pfandhaus"],["Pure Uranium gems","Seltener Fund beim Uran-Abbau im Mining-Job"],["Ancient cheese scroll","Fahr durch Mülltonnen in der City, bis es auftaucht"],["Solid gold goblet","Glückstreffer beim Zerschlagen von Töpfen"]]],
+[I,"Gold-Vitrine","Amulet + Gold Pants",[["Queen Wobbly VI's gold ring","Zu kaufen im Pfandhaus in der City"],["Priceless golden amulet","Schatzkarte vom Händler auf Jungle Island"],["Golden sceptre","Schwert-Tresor (Ritter-Mission), im Schatzraum"],["Ancient gold pants","Schatzkarte vom Händler auf Mountain Island"]]],
+[I,"Dino-Vitrine","Dino-Haustier",[["Wobblysaurus footprint","Schatzkarte vom Händler auf Jungle Island"],["Wobbly Raptor claw","Schatzkarte vom Händler auf Mountain Island"],["Mosquito in amber","Geschrumpft im Labor unter Mountain Island – in den Schrank klettern vor den Brettern"],["Wibblorassic dinosaur egg","Metalldetektor, hinter dem Museum"],["Wobblysaurus droppings","Schatzkarte vom Händler auf Jungle Island"]]],
+[I,"Eishöhle","Ice Block Shoes",[["Penguin ice sculpture","Meißel im Laden nach den Rutschen kaufen, Eisblock rechts vom Eingang zerschlagen"],["Penguin ice hockey stick","Gib dem Pinguin am Stand mit dem Fisch-Bild einen geangelten Fisch"],["Frozen mammoth tusk","Metalldetektor, das X im Boden nach den Rutschen"],["Large animal fur","Spitzhacke kaufen, kaputte Wand zerschlagen, Gong mit dem Hammer hauen, mittlere Rutsche zum Yeti"]]],
+[I,"Ozean-Vitrine","Ocean Collection Outfit",[["Jungle Reef coral","Angeln am Korallenriff bei Jungle Island"],["Giant clamshell","Angeln im tiefen Wasser"],["Sea turtle shell","Angeln im flachen Meer vor dem Strand von Paradise Island"],["Glistening pearl","Angeln beim Schiffswrack zwischen Leuchtturm und Observatorium"]]],
+[I,"Zauberer-Vitrine","Wizard Outfit",[["Shabby wizard's hat","Rune im Zugtunnel auf Residential Island – braucht den lila Trank"],["Wizard's spellbook","Rune hinter dem Leuchtturm auf Mountain Island – braucht den roten Trank"],["Shabby wizard's robe","Rune an einem Hangar der Air Base – braucht den hellblauen Trank"],["Wizard's staff","Rune an einem kleinen Steg-Häuschen beim Rennen – braucht den gelben Trank"]]],
+[S,"Weltraum-Entdecker","Shuttle Spaceship",[["Original Space Station design","Fundbüro am Captain's Deck"],["Wobbly flag","Asteroid gegenüber vom Kristall beim Eingang zum Schwarzen Loch"],["First Wobbly footprint in Space","Kleiner Asteroid südlich von Larry's Space Garage"],["Photo of Wobbly Island from space","Abgestürztes Schiff aus Kadetten-Mission 2 – Batterie im ersten Lüftungsschacht einstecken"]]],
+[S,"Mysterium","Black Hole Hat",[["Gravity-free spoon","Vorsprung unter dem Asteroiden mit dem Space Diner"],["Tiny wormhole","Nebulit abbauen und in der Maschine im Frachtraum der Space Mall schrumpfen"],["Bubblestone with blue swirls","Oberer Vorsprung in der Asteroiden-Mine (mit Sprung- oder Flug-Kleidung)"],["Dimension-hopping crystal","Höhle mit dem Farbkugel-Rätsel aus Kadetten-Mission 3 – Wand mit Spitzhacke aufhauen"]]],
+[S,"Leben im All","Living Space Outfit",[["Glowing seed","Größter nördlichster Asteroid mit lila Gras"],["Unexploded Space Bug nest","Im Käfernest: zum Riesenkäfer schauen, links abbiegen, versteckter Gang"],["Space fish skeleton","Im Weltraum angeln: Höhle am Südrand vom Asteroiden-Dorf führt zu einem Teich"],["Void Plant","Höhle am Ostrand vom Space-Garden-Asteroiden, zum Wasserfall-Raum"]]]
+];
+A.forEach(g=>g[3].forEach(x=>add("a",g[0],x[0],g[1],x[1],"Sammlung komplett: "+g[2])));
+
+const CATS=[
+{k:"r",n:"Rätsel",c:"#58c93c",p:"M9 4h6v3a2 2 0 1 0 0 4v3h-3a2 2 0 1 1-4 0H4v-4a2 2 0 1 0 0-4V4z"},
+{k:"g",n:"Geschenke",c:"#ff4f9a",p:"M5 10h14v10H5zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"},
+{k:"k",n:"Kleidung",c:"#8f5cff",p:"M8 3l4 2 4-2 5 4-3 4-2-1v11H8V10l-2 1-3-4z"},
+{k:"v",n:"Fahrzeuge",c:"#ff8a1f",p:"M3 15l2-6h14l2 6v3H3zM7 18a2 2 0 1 0 0 .1M17 18a2 2 0 1 0 0 .1M6 9l2-4h8l2 4"},
+{k:"t",n:"Haustiere",c:"#1f9dff",p:"M12 20c-4 0-6-2-6-5s3-5 6-5 6 2 6 5-2 5-6 5zM6 9a2 2 0 1 0 0-.1M10 6a2 2 0 1 0 0-.1M14 6a2 2 0 1 0 0-.1M18 9a2 2 0 1 0 0-.1"},
+{k:"a",n:"Artefakte",c:"#e6a100",p:"M6 21h12M8 21V11l4-7 4 7v10M10 14h4"}
+];
+D.forEach(d=>{
+ d.id=d.c+"-"+d.n.toLowerCase().replace(/[^a-z0-9äöü]+/g,"-");
+ let s=d.h.includes("|")?d.h.split("|"):(d.h.length>115?d.h.split(/(?<=[.!])\s+(?=[A-ZÄÖÜ])/):[d.h]);
+ d.s=s.map(x=>x.trim()).filter(Boolean);
+ if(!d.g)d.g=d.c==="a"?d.o:(d.w==="s"?"Im Weltraum":"Auf Wobbly Island");
+ if(d.c==="a"&&!d.b.startsWith("Sammlung"))0;
+});
+const TIPS={g:"Findest du ein Geschenk nicht? Der Zauberer zeigt dir gegen Geld ein fehlendes Geschenk auf der Karte. Jetpack und Moon Boots helfen beim Hinkommen.",a:"Bring Artefakte ins Museum (Wobbly Island) oder ins Emporium (Weltraum). Ist eine Vitrine voll, gibt es die Belohnung. Schatzkarten kaufst du bei den Händlern.",r:"Alle Rätsel kannst du so oft spielen, wie du willst. Vergessene Truhen holst du einfach später. Mach am besten Tempel und Wasserfall zuerst – die Kugeln brauchst du fürs Ghost-Haustier.",k:"Der Trial Hat aus den Ancient Trials zeigt geheime Räume – damit findest du einige Outfits. Hol ihn dir früh!",v:"Bei vielen Fahrzeugen musst du nur hingehen und interagieren.",t:"Manche Haustiere kannst du nach dem Geheimnis im Haustierladen kaufen."};
+const KEY="wobbly-geheimnis-v1";
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.p||!st.p.length)st={p:[{id:"p1",n:"Spieler 1",d:{}}],cur:"p1"};
+let cat="r",world="all",open=false,hide=false,q="",editId=null;const shown=new Set();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const me=()=>st.p.find(p=>p.id===st.cur)||st.p[0];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const done=d=>!!me().d[d.id];
+const cnt=l=>[l.filter(done).length,l.length];
+const icon=(c,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${c.p}"/></svg>`;
+const GIFT=icon(CATS[1],18);
+const $=id=>document.getElementById(id);
+const LC=["#ff4f9a","#ffd23a","#58c93c","#1f9dff","#ff8a1f","#8f5cff"];
+$("logo").innerHTML=[..."WOBBLY"].map((ch,i)=>`<span style="--c:${LC[i]};--i:${i};--r:${i%2?4:-4}">${ch}</span>`).join("");
+
+function who(){$("who").innerHTML=st.p.map(p=>`<button class="chip${p.id===st.cur?" on":""}" data-p="${esc(p.id)}" type="button">${esc(p.n)}</button>`).join("")+`<button class="chip add" data-p="+" type="button">+ Spieler</button>`}
+function tabs(){$("tabs").innerHTML=CATS.map(c=>{const[a,b]=cnt(D.filter(d=>d.c===c.k));return`<button class="tab btn3${c.k===cat?" on":""}" style="--c:${c.c}" data-c="${c.k}" type="button"><span class="ic">${icon(c)}</span><span><b>${c.n}</b><small>${a} / ${b}</small></span></button>`}).join("")}
+function ring(){const[a,b]=cnt(D);$("rc").style.strokeDashoffset=169.6*(1-a/b);$("rp").textContent=Math.round(a/b*100)+" %";$("rt").textContent=`${me().n}: ${a} von ${b} geschafft`}
+function card(d){const ok=done(d),wide=false,hid=hide&&!shown.has(d.id);
+const steps=d.s.length>1?`<ol>${d.s.map(x=>`<li><span>${esc(x)}</span></li>`).join("")}</ol>`:`<p>${esc(d.s[0]||"")}</p>`;
+const links=d.l?`<div class="links">${d.l.map(([t,f])=>`<a href="${F}${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>`:"";
+return`<article class="card${ok?" ok":""}${wide?" wide":""}" data-id="${d.id}">
+<div class="head"><h3>${esc(d.n)}</h3><button class="check" type="button" data-t="${d.id}" aria-pressed="${ok}" aria-label="${esc(d.n)} abhaken">${ok?'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':""}</button></div>
+<div class="tags"><span class="tag ${d.w}">${d.w==="s"?"Weltraum":"Wobbly Island"}</span><span class="tag">${esc(d.o)}</span></div>
+${hid?`<button class="spoil" type="button" data-sh="${d.id}">Lösung zeigen</button>`:steps+links}
+${d.b?`<div class="rw">${GIFT}<span>${esc(d.b)}</span></div>`:""}</article>`}
+function list(){
+const c=CATS.find(x=>x.k===cat);
+$("tip").innerHTML=`<p><b>Tipp:</b> ${esc(TIPS[cat])}</p>`;
+const ql=q.trim().toLowerCase();
+const base=D.filter(d=>d.c===cat&&(world==="all"||d.w===world));
+const vis=base.filter(d=>(!open||!done(d))&&(!ql||(d.n+" "+d.o+" "+d.h+" "+d.b+" "+d.g).toLowerCase().includes(ql)));
+if(!vis.length){$("list").innerHTML=`<p class="empty">${open&&!ql?"Alles gefunden! Super gemacht!":"Nichts gefunden. Probier ein anderes Wort."}</p>`;return}
+const groups=[...new Set(vis.map(d=>d.g))];
+$("list").innerHTML=groups.map(g=>{const all=base.filter(d=>d.g===g),[a,b]=cnt(all);
+return`<section><div class="grp"><h2>${esc(g)}</h2><div class="m"><i style="width:${b?a/b*100:0}%"></i></div><span class="n">${a} / ${b}</span></div><div class="grid${cat==="r"?" big":""}">${vis.filter(d=>d.g===g).map(card).join("")}</div></section>`}).join("");
+}
+function all(){who();tabs();ring();list()}
+function confetti(el){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=el.getBoundingClientRect();
+for(let i=0;i<22;i++){const s=document.createElement("i");s.className="conf";s.style.left=r.left+r.width-40+"px";s.style.top=r.top+30+"px";s.style.background=LC[i%6];s.style.borderRadius=i%3?"3px":"50%";s.style.setProperty("--x",(Math.random()*240-120)+"px");s.style.setProperty("--y",(Math.random()*-170-20)+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),1100)}}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+if(t.dataset.c){cat=t.dataset.c;all();return}
+if(t.dataset.sh){shown.add(t.dataset.sh);list();return}
+if(t.dataset.t){const id=t.dataset.t,m=me();const was=!!m.d[id];if(was)delete m.d[id];else m.d[id]=1;save();all();if(!was){const n=document.querySelector(`[data-id="${id}"]`);if(n)confetti(n)}return}
+if(t.dataset.p){const p=t.dataset.p;
+if(p==="+"){editId=null;$("dh").textContent="Wer spielt neu mit?";$("dn").value="";$("dd").style.display="none";dlg(true)}
+else if(p===st.cur){editId=p;$("dh").textContent="Namen ändern";$("dn").value=me().n;$("dd").style.display=st.p.length>1?"":"none";dlg(true)}
+else{st.cur=p;save();all()}}});
+const dlg=o=>{$("dlg").classList.toggle("open",o);if(o)setTimeout(()=>$("dn").focus(),30)};
+$("dc").onclick=()=>dlg(false);
+$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")dlg(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")dlg(false)});
+$("df").addEventListener("submit",e=>{e.preventDefault();const n=$("dn").value.trim();if(!n)return;if(editId)me().n=n;else{const id="p"+Date.now();st.p.push({id,n,d:{}});st.cur=id}save();dlg(false);all()});
+$("dd").onclick=()=>{st.p=st.p.filter(p=>p.id!==editId);st.cur=st.p[0].id;save();dlg(false);all()};
+$("q").addEventListener("input",e=>{q=e.target.value;list()});
+const tg=(id,f)=>$(id).onclick=e=>{const v=f();e.currentTarget.classList.toggle("on",v);e.currentTarget.setAttribute("aria-pressed",v);list()};
+tg("to",()=>open=!open);tg("ts",()=>{hide=!hide;shown.clear();return hide});
+const W=[["all","Überall"],["i","Wobbly Island"],["s","Weltraum"]];
+$("tw").onclick=e=>{const i=(W.findIndex(x=>x[0]===world)+1)%3;world=W[i][0];e.currentTarget.textContent=W[i][1];e.currentTarget.classList.toggle("on",world!=="all");list()};
+all();
+}
+</script>
+</body>
+</html>

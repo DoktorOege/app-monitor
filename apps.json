@@ -90,6 +90,16 @@
     "_hinweis": "Von Hand hochgeladen, kein GitHub-Repo – daher keine Besucherzählung."
   },
   {
+    "id": "wobbly",
+    "name": "Wobbly Geheimnis-Buch",
+    "group": "Spiele",
+    "url": "https://doktoroege.github.io/app-monitor/wobbly/",
+    "github": {
+      "repo": "DoktorOege/app-monitor"
+    },
+    "_hinweis": "Liegt im Monitor-Repo (Ordner wobbly/). Läuft über GitHub Pages, keine Besucherzählung."
+  },
+  {
     "id": "nba",
     "name": "NBA Aktuell",
     "group": "Sport & Infos",
