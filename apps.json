@@ -125,6 +125,17 @@
     "_hinweis": "Repo ist privat – Speicherplatz wird nicht mehr abgefragt."
   },
   {
+    "id": "growlog",
+    "name": "GrowLog",
+    "group": "Werkzeuge",
+    "url": "https://growlog-vivosun.kma-online.workers.dev/",
+    "cloudflare": {
+      "script": "growlog-vivosun",
+      "kv": true
+    },
+    "_hinweis": "Start-App + Vivosun-Vermittler (Cloudflare-Worker, KV growlog, Cron alle 2 Std.). Das Tagebuch selbst läuft als Claude-Artefakt und wird nicht abgefragt."
+  },
+  {
     "id": "tvm",
     "name": "Meppen Basketball",
     "group": "Sport & Infos",
