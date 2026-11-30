@@ -60,6 +60,14 @@
   .track { height:8px; background:var(--soft); border-radius:99px; overflow:hidden; }
   .fill { height:8px; border-radius:99px; min-width:4px; }
   .hint { font-size:12px; color:var(--muted); line-height:1.4; }
+  .qgroup { padding:14px 16px 4px; }
+  .qgroup-head { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .qgroup-head b { font-size:16px; }
+  .qbadge { font-size:12px; font-weight:700; padding:3px 9px; border-radius:99px; white-space:nowrap; }
+  .qgroup-sub { font-size:13px; color:var(--muted); margin-top:2px; }
+  .qinfo .qhead > span:first-child { color:var(--muted); }
+  .qsum { padding:14px 16px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .qsum a { font-size:14px; font-weight:600; }
   a { color:var(--accent-t); }
   .apps { overflow:hidden; }
   details.app { border-bottom:1px solid var(--line); }
@@ -247,26 +255,51 @@ function render(s) {
   if (acc.firecrawl?.limit) quota += meter('Firecrawl · Free-Plan', 'Credits diesen Monat', acc.firecrawl.used, acc.firecrawl.limit, null, acc.firecrawl.reset, th);
   else if (acc.firecrawl?.error) quota += `<div class="qrow"><div class="qhead"><span><span class="qprov">Firecrawl</span><br>Credits gerade nicht abrufbar</span></div><a href="https://www.firecrawl.dev/app/usage" target="_blank" rel="noopener" style="font-size:14px;font-weight:600">In Firecrawl ansehen</a></div>`;
   if (acc.firebaseUsage) quota += `<div class="qrow"><div class="qhead"><span><span class="qprov">Firebase · Weed!</span><br>Zahlen gibt es nur in der Firebase-Konsole</span></div><a href="${esc(acc.firebaseUsage)}" target="_blank" rel="noopener" style="font-size:14px;font-weight:600">Verbrauch in Firebase ansehen</a></div>`;
+  let quotaGroups = '';
   if (acc.quotas?.length) {
+    const day = x => x.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
     const when = iso => {
       if (!iso) return null;
       const d = new Date(iso), t = d.toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: 'numeric', minute: '2-digit' });
-      const day = x => x.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
-      const today = new Date(), tom = new Date(Date.now() + 864e5);
-      if (day(d) === day(today)) return `heute ${t} Uhr`;
-      if (day(d) === day(tom)) return `morgen ${t} Uhr`;
-      return d.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' });
+      if (day(d) === day(new Date())) return `heute ${t} Uhr`;
+      if (day(d) === day(new Date(Date.now() + 864e5))) return `morgen ${t} Uhr`;
+      return `am ${d.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric' })}`;
     };
-    let lastProv = '';
-    quota = acc.quotas.map(x => {
-      const prov = x.provider !== lastProv ? x.provider : ''; lastProv = x.provider;
-      const reset = `${x.period}${x.next ? ' · erneuert sich ' + when(x.next) : ''}`;
-      if (x.used == null) return `<div class="qrow"><div class="qhead"><span>${prov ? `<span class="qprov">${esc(prov)}</span><br>` : ''}${esc(x.label)}</span><span>${esc(x.text || 'Limit ' + num(x.limit))}</span></div>
-        <span class="hint">${esc(reset)}${x.note ? ' · ' + esc(x.note) : ''}</span>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" style="font-size:14px;font-weight:600">Verbrauch ansehen</a>` : ''}</div>`;
-      return meter(prov, x.label, x.used, x.limit, x.text, reset + (x.note ? ' · ' + x.note : ''), th);
+    const resetLine = x => x.next ? `${x.period === 'pro Tag' ? 'Jeden Tag' : x.period === 'pro Monat' ? 'Jeden Monat' : x.period} neu · nächster Neustart ${when(x.next)}` : null;
+    const real = acc.quotas.filter(x => x.used != null);
+    const fullest = [...real].sort((a, b) => b.pct - a.pct)[0];
+    const soonest = [...real].filter(x => x.next).sort((a, b) => new Date(a.next) - new Date(b.next))[0];
+    const provs = [...new Set(acc.quotas.map(x => x.provider))];
+    // vollste Anbieter zuerst, reine Info-Anbieter ans Ende
+    const worstOf = p => Math.max(-1, ...acc.quotas.filter(x => x.provider === p && x.used != null).map(x => x.pct));
+    provs.sort((a, b) => worstOf(b) - worstOf(a));
+    const sum = fullest ? `<section class="card qsum">
+        <div class="kpi"><span>Am vollsten</span><b style="color:${T[levelOf(fullest.pct, th)]}">${fullest.pct} %</b><span>${esc(fullest.provider)} · ${esc(fullest.label)}</span></div>
+        <div class="kpi"><span>Nächster Neustart</span><b>${esc(when(soonest?.next) || '–')}</b><span>${soonest ? esc(soonest.provider) : ''}</span></div>
+      </section>` : '';
+    quotaGroups = sum + provs.map(p => {
+      const rows = acc.quotas.filter(x => x.provider === p);
+      const data = rows.filter(x => x.used != null);
+      const worst = data.length ? Math.max(...data.map(x => x.pct)) : null;
+      const lv = worst == null ? null : levelOf(worst, th);
+      const resets = [...new Set(rows.map(resetLine).filter(Boolean))];
+      const common = resets.length === 1 ? resets[0] : null;
+      const same = k => rows.length > 1 && rows.every(x => x[k] && x[k] === rows[0][k]) ? rows[0][k] : null;
+      const gNote = same('note'), gLink = same('link');
+      const badge = lv ? `<span class="qbadge" style="background:${BG[lv]};color:${T[lv]}">${lv === 'ok' ? 'Alles gut' : lv === 'warn' ? 'Wird knapp' : 'Fast voll'} · ${worst} %</span>` : '<span class="qbadge" style="background:var(--soft);color:var(--muted)">nur Info</span>';
+      const body = rows.map(x => {
+        const hint = [x.next && common ? null : (x.next ? resetLine(x) : x.period), gNote ? null : x.note].filter(Boolean).join(' · ');
+        const link = x.link && !gLink ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" style="font-size:13px;font-weight:600">Bei ${esc(x.provider)} ansehen</a>` : '';
+        if (x.used == null) return `<div class="qrow qinfo"><div class="qhead"><span>${esc(x.label)}</span><span>${esc(x.text || 'Grenze ' + num(x.limit))}</span></div>${hint ? `<span class="hint">${esc(hint)}</span>` : ''}${link}</div>`;
+        const p2 = x.pct, l2 = levelOf(p2, th);
+        return `<div class="qrow"><div class="qhead"><span>${esc(x.label)}</span><span style="${l2 !== 'ok' ? `color:${T[l2]};font-weight:600` : ''}">${esc(x.text)}</span></div>
+          <div class="track" role="progressbar" aria-label="${esc(x.label)}" aria-valuenow="${p2}" aria-valuemin="0" aria-valuemax="100"><div class="fill" style="width:${Math.min(100, p2)}%;background:${C[l2]}"></div></div>
+          ${hint ? `<span class="hint">${esc(hint)}</span>` : ''}${link}</div>`;
+      }).join('');
+      return `<section class="card qgroup"><div class="qgroup-head"><b>${esc(p)}</b>${badge}</div>${common ? `<div class="qgroup-sub">${esc(common)}</div>` : ''}<div>${body}</div>${gNote || gLink ? `<div class="qrow">${gNote ? `<span class="hint">${esc(gNote)}</span>` : ''}${gLink ? `<a href="${esc(gLink)}" target="_blank" rel="noopener" style="font-size:13px;font-weight:600">Bei ${esc(p)} ansehen</a>` : ''}</div>` : ''}</section>`;
     }).join('');
   }
-  const quotaCard = quota ? `<h2 class="sec-title">Gratis-Kontingente</h2><section class="card quota">${quota}</section>` : '';
+  const quotaCard = quotaGroups ? `<h2 class="sec-title">Gratis-Kontingente · was du nutzen kannst</h2>${quotaGroups}` : quota ? `<h2 class="sec-title">Gratis-Kontingente</h2><section class="card quota">${quota}</section>` : '';
 
   const rowHtml = a => {
     const v = a.visits;

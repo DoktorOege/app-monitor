@@ -7,6 +7,7 @@
 //   CF_ACCOUNT_ID   (optional) Cloudflare-Konto-ID, sonst die eingetragene
 //   GCP_SA_KEY      Google-Dienstkonto (JSON) mit Rolle "Monitoring-Betrachter"
 //   FIRECRAWL_API_KEY  Firecrawl-API-Schlüssel (nur zum Auslesen der Credits)
+//   NETLIFY_TOKEN   Netlify "Personal access token" (nur lesen)
 //   GITHUB_TOKEN    kommt automatisch aus GitHub Actions
 
 import { readFile, writeFile } from 'node:fs/promises';
@@ -29,6 +30,15 @@ const LIMITS = {
   ghSiteMB: 1024,      // GitHub Pages, Größe der Seite
   firecrawl: 1000      // Firecrawl Free-Plan, Credits pro Monat (falls die API keine Zahl liefert)
 };
+const MORE_LIMITS = {
+  kvStorageMB: 1024,     // Cloudflare KV, gespeicherte Daten
+  doStorageMB: 5120,     // Cloudflare Durable Objects (SQLite), gespeicherte Daten
+  netlifyCredits: 300,   // Netlify Free-Plan, Credits pro Monat (harte Grenze)
+  netlifyDeploy: 15,     // Credits pro Live-Deploy
+  ntfyDaily: 250         // ntfy.sh ohne Konto, Nachrichten pro Tag und Absender (ca.)
+};
+const NETLIFY_ACCOUNT = 'michael-droge';
+const NETLIFY_RESET_DAY = 6;    // Netlify-Team wurde am 6.11.2026 angelegt -> Abrechnungsmonat ab dem 6.
 const FIRECRAWL_RESET_DAY = 13; // laut Firecrawl-Mail erneuern sich die Credits am 13. jedes Monats
 const env = process.env;
 const CF_ACCOUNT_ID = (env.CF_ACCOUNT_ID || '1ca86790493de4518fd1b1c410173613').trim(); // Konto-ID ist kein Geheimnis
@@ -51,6 +61,11 @@ function startOfDay(tz) { // Mitternacht von heute in einer Zeitzone
 }
 const berlinTime = d => d.toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
 const berlinDay = (d = now) => { const p = partsIn('Europe/Berlin', d); return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`; };
+function monthReset(day) { // nächster und letzter Erneuerungstag (Mittag deutscher Zeit, damit das Datum stimmt)
+  const p = partsIn('Europe/Berlin');
+  const after = p.d >= day;
+  return { next: new Date(Date.UTC(p.y, p.m - 1 + (after ? 1 : 0), day, 11)), start: new Date(Date.UTC(p.y, p.m - 1 - (after ? 0 : 1), day, 0)) };
+}
 const nextDayReset = tz => new Date(startOfDay(tz).getTime() + 864e5).toISOString();
 const resetText = tz => `Startet um ${berlinTime(new Date(startOfDay(tz).getTime() + 864e5)).replace(/^0/, '')} Uhr neu.`;
 
@@ -237,12 +252,55 @@ async function firecrawl() {
   const end = d.billingPeriodEnd ?? d.billing_period_end;
   const endDate = end ? new Date(end) : null;
   let next = endDate && !isNaN(endDate) && endDate > now ? endDate : null;
-  if (!next) { // Free-Plan liefert oft kein Datum: nächster Erneuerungstag
-    const p = partsIn('Europe/Berlin');
-    next = new Date(Date.UTC(p.y, p.m - 1 + (p.d >= FIRECRAWL_RESET_DAY ? 1 : 0), FIRECRAWL_RESET_DAY, 12));
-  }
+  if (!next) next = monthReset(FIRECRAWL_RESET_DAY).next; // Free-Plan liefert oft kein Datum
   const reset = `Neue Credits am ${next.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric', year: 'numeric' })}.`;
   return { used: Math.max(0, plan - remaining), remaining, limit: plan, reset, next: next.toISOString() };
+}
+
+// ---------- Cloudflare: gespeicherte Datenmenge (KV + Spielräume) ----------
+async function cfStorage() {
+  if (!env.CF_API_TOKEN) return null;
+  const since = new Date(now.getTime() - 2 * 864e5).toISOString();
+  const ask = async body => {
+    const r = await get('https://api.cloudflare.com/client/v4/graphql', {
+      method: 'POST', headers: { authorization: `Bearer ${env.CF_API_TOKEN.trim()}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ query: `query($acc:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){${body}}}}`, variables: { acc: CF_ACCOUNT_ID, since, until: now.toISOString() } })
+    });
+    return (await r.json()).data?.viewer?.accounts?.[0] || null;
+  };
+  const out = {};
+  try {
+    const a = await ask('kv:kvStorageAdaptiveGroups(limit:1000,filter:{datetime_geq:$since,datetime_leq:$until},orderBy:[datetime_DESC]){max{byteCount} dimensions{namespaceId datetime}}');
+    if (a?.kv) { const seen = {}; for (const r of a.kv) { const id = r.dimensions.namespaceId; if (!(id in seen)) seen[id] = r.max?.byteCount || 0; } out.kvMB = Object.values(seen).reduce((n, b) => n + b, 0) / 1048576; }
+  } catch { /* nicht verfügbar */ }
+  try {
+    const r = await get('https://api.cloudflare.com/client/v4/graphql', {
+      method: 'POST', headers: { authorization: `Bearer ${env.CF_API_TOKEN.trim()}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ query: 'query($acc:String!,$d:Date!){viewer{accounts(filter:{accountTag:$acc}){st:durableObjectsStorageGroups(limit:1,filter:{date_geq:$d},orderBy:[date_DESC]){max{storedBytes} dimensions{date}}}}}',
+        variables: { acc: CF_ACCOUNT_ID, d: since.slice(0, 10) } })
+    });
+    const row = (await r.json()).data?.viewer?.accounts?.[0]?.st?.[0];
+    if (row) out.doMB = (row.max?.storedBytes || 0) / 1048576;
+  } catch { /* nicht verfügbar */ }
+  return out;
+}
+
+// ---------- Netlify: Credits aus Live-Deploys (15 pro Deploy), Traffic kommt noch dazu ----------
+async function netlify() {
+  if (!env.NETLIFY_TOKEN) return null;
+  const h = { authorization: `Bearer ${env.NETLIFY_TOKEN.trim()}`, 'user-agent': 'app-monitor' };
+  const { next, start } = monthReset(NETLIFY_RESET_DAY);
+  const r = await get(`https://api.netlify.com/api/v1/${NETLIFY_ACCOUNT}/sites?per_page=100`, { headers: h });
+  if (!r.ok) throw new Error('Netlify: ' + r.status);
+  const sites = await r.json();
+  let deploys = 0; const perSite = [];
+  for (const site of sites) {
+    const dr = await get(`https://api.netlify.com/api/v1/sites/${site.id}/deploys?production=true&state=ready&per_page=100`, { headers: h });
+    if (!dr.ok) continue;
+    const n = (await dr.json()).filter(d => new Date(d.created_at) >= start).length;
+    deploys += n; perSite.push({ name: site.name, n });
+  }
+  return { deploys, credits: deploys * MORE_LIMITS.netlifyDeploy, limit: MORE_LIMITS.netlifyCredits, next: next.toISOString(), perSite };
 }
 
 // ---------- Eine App prüfen ----------
@@ -380,6 +438,7 @@ async function checkApp(cfg, cf, rum, state, dob) {
 }
 
 // ---------- Push über ntfy ----------
+let pushesSent = 0;
 async function push(title, message, priority = 3, tags = []) {
   if (!env.NTFY_TOPIC) { console.log('(kein NTFY_TOPIC – Push übersprungen)', title); return true; }
   const r = await get('https://ntfy.sh/', {
@@ -387,6 +446,7 @@ async function push(title, message, priority = 3, tags = []) {
     body: JSON.stringify({ topic: env.NTFY_TOPIC.trim(), title, message, priority, tags, click: MONITOR_URL })
   });
   console.log('Push', r.status, title);
+  pushesSent++;
   return r.ok;
 }
 
@@ -408,6 +468,10 @@ if (config.some(a => a.visits)) { try { rum = await visitors(); } catch (e) { ru
 
 let fc = null, fcError = null;
 try { fc = await firecrawl(); } catch (e) { fcError = String(e.message || e); }
+let nl = null, nlError = null;
+try { nl = await netlify(); } catch (e) { nlError = String(e.message || e); }
+let st = null;
+try { st = await cfStorage(); } catch { /* nicht verfügbar */ }
 
 const apps = [];
 for (const cfg of config) {
@@ -447,6 +511,14 @@ if (fc) {
       : 'Nichts tun. Wichtig: keine Zahlungsmethode hinterlegen, sonst kann Firecrawl auf 19 $/Monat umstellen.',
     bars: [], notes: [] });
 } else if (fcError) console.log(fcError);
+if (nl) {
+  const b = bar('Netlify', 'Credits diesen Monat', nl.credits, nl.limit);
+  if (b.level !== 'ok') apps.push({ id: 'netlify', name: 'Netlify', synthetic: true, level: b.level,
+    label: b.pct >= 100 ? 'Credits aufgebraucht' : b.level === 'crit' ? 'Fast aufgebraucht' : 'Wird knapp',
+    text: `Netlify: mindestens ${fmt(nl.credits)} von ${fmt(nl.limit)} Credits verbraucht (${nl.deploys} Updates à 15 Credits). Neue Credits am ${new Date(nl.next).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric' })}.`,
+    todo: b.pct >= 100 ? 'Netlify-Apps pausieren bis zu den neuen Credits. Bis dahin keine Updates mehr.' : 'Diesen Monat möglichst keine Updates mehr an Netlify-Apps.',
+    bars: [], notes: [] });
+} else if (nlError) console.log(nlError);
 
 const hour = partsIn('Europe/Berlin').h;
 const quiet = hour >= QUIET_FROM || hour < QUIET_TO;
@@ -528,10 +600,27 @@ if (dob) {
 }
 if (fc) q('Firecrawl', 'Credits (Free-Plan)', 'pro Monat', fc.used, fc.limit, fc.next);
 else if (fcError) quotas.push({ provider: 'Firecrawl', label: 'Credits (Free-Plan)', period: 'pro Monat', note: 'Gerade nicht abrufbar.', link: 'https://www.firecrawl.dev/app/usage', limit: LIMITS.firecrawl });
+if (st?.kvMB != null) q('Cloudflare', 'Speicher (KV) belegt', 'Gesamtgröße', st.kvMB, MORE_LIMITS.kvStorageMB, null, { text: `${st.kvMB < 10 ? st.kvMB.toFixed(1).replace('.', ',') : fmt(st.kvMB)} / ${fmt(MORE_LIMITS.kvStorageMB)} MB` });
+if (st?.doMB != null) q('Cloudflare', 'Spielräume: Speicher belegt', 'Gesamtgröße', st.doMB, MORE_LIMITS.doStorageMB, null, { text: `${st.doMB < 10 ? st.doMB.toFixed(1).replace('.', ',') : fmt(st.doMB)} / ${fmt(MORE_LIMITS.doStorageMB)} MB` });
+if (nl) q('Netlify', 'Credits (Free-Plan)', 'pro Monat', nl.credits, nl.limit, nl.next, { note: `mindestens: ${nl.deploys} Updates à 15 Credits, Besucher-Traffic kommt dazu`, link: `https://app.netlify.com/teams/${NETLIFY_ACCOUNT}/billing/usage` });
+else quotas.push({ provider: 'Netlify', label: 'Credits (Free-Plan)', period: 'pro Monat', limit: MORE_LIMITS.netlifyCredits, next: monthReset(NETLIFY_RESET_DAY).next.toISOString(),
+  note: nlError ? 'Gerade nicht abrufbar.' : 'Noch kein Schlüssel eingetragen.', link: `https://app.netlify.com/teams/${NETLIFY_ACCOUNT}/billing/usage` });
 {
   const gh = apps.flatMap(a => (a.bars || []).filter(b => b.provider === 'GitHub').map(b => ({ ...b, app: a.name }))).sort((a, b) => b.pct - a.pct)[0];
   if (gh) q('GitHub', `Speicherplatz – größte Seite: ${gh.app}`, 'Gesamtgröße', gh.used, gh.limit, null, { text: gh.text, note: 'Erneuert sich nicht – zählt, wie groß die Seite ist.' });
 }
+
+// ntfy: Push-Meldungen des Monitors heute (Grenze gilt je Absender und Tag)
+{
+  const d = berlinDay(); state.ntfy ||= {};
+  if (state.ntfy.day !== d) state.ntfy = { day: d, n: 0 };
+  state.ntfy.n += pushesSent;
+  q('ntfy', 'Push-Meldungen des Monitors', 'pro Tag', state.ntfy.n, MORE_LIMITS.ntfyDaily, nextDayReset('UTC'), { note: 'Grenze ca. – gilt je Absender, deine Lern-Apps zählen extra' });
+}
+// Grenzen ohne abrufbare Zahlen – nur zur Info
+quotas.push({ provider: 'GitHub', label: 'Seiten-Traffic (alle GitHub-Seiten)', period: 'pro Monat', limit: 100, text: 'Grenze 100 GB', note: 'GitHub gibt keine Zahlen heraus. Für ein paar Freunde reicht das locker.' });
+quotas.push({ provider: 'GitHub', label: 'Automatik-Minuten (Actions)', period: 'pro Monat', text: 'unbegrenzt', note: 'Für öffentliche Repos kostenlos und ohne Grenze.' });
+quotas.push({ provider: 'Claude', label: 'Dein Claude-Verbrauch', period: 'je nach Abo', text: '–', note: 'Nicht automatisch abrufbar.', link: 'https://claude.ai/settings/usage' });
 
 const account = {
   quotas,

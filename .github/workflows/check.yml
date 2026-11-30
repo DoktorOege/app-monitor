@@ -47,6 +47,7 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+          NETLIFY_TOKEN: ${{ secrets.NETLIFY_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
           TEST_PUSH: ${{ inputs.test_push }}
           TEST_WEEKLY: ${{ inputs.test_weekly }}
