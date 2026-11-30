@@ -6,6 +6,7 @@
 //   CF_API_TOKEN    Cloudflare-Token mit "Account Analytics: Read"
 //   CF_ACCOUNT_ID   (optional) Cloudflare-Konto-ID, sonst die eingetragene
 //   GCP_SA_KEY      Google-Dienstkonto (JSON) mit Rolle "Monitoring-Betrachter"
+//   FIRECRAWL_API_KEY  Firecrawl-API-Schlüssel (nur zum Auslesen der Credits)
 //   GITHUB_TOKEN    kommt automatisch aus GitHub Actions
 
 import { readFile, writeFile } from 'node:fs/promises';
@@ -25,8 +26,10 @@ const LIMITS = {
   fsReads: 50000,      // Firestore, pro Tag
   fsWrites: 20000,
   fsDeletes: 20000,
-  ghSiteMB: 1024       // GitHub Pages, Größe der Seite
+  ghSiteMB: 1024,      // GitHub Pages, Größe der Seite
+  firecrawl: 1000      // Firecrawl Free-Plan, Credits pro Monat (falls die API keine Zahl liefert)
 };
+const FIRECRAWL_RESET_DAY = 13; // laut Firecrawl-Mail erneuern sich die Credits am 13. jedes Monats
 const env = process.env;
 const CF_ACCOUNT_ID = (env.CF_ACCOUNT_ID || '1ca86790493de4518fd1b1c410173613').trim(); // Konto-ID ist kein Geheimnis
 const now = new Date();
@@ -48,6 +51,7 @@ function startOfDay(tz) { // Mitternacht von heute in einer Zeitzone
 }
 const berlinTime = d => d.toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
 const berlinDay = (d = now) => { const p = partsIn('Europe/Berlin', d); return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`; };
+const nextDayReset = tz => new Date(startOfDay(tz).getTime() + 864e5).toISOString();
 const resetText = tz => `Startet um ${berlinTime(new Date(startOfDay(tz).getTime() + 864e5)).replace(/^0/, '')} Uhr neu.`;
 
 async function get(url, opts = {}, tries = 2) {
@@ -221,6 +225,26 @@ function whenText(d) {
   return `${d.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric', year: 'numeric' })}, ${t}`;
 }
 
+// ---------- Firecrawl (Credits im Free-Plan, pro Monat) ----------
+async function firecrawl() {
+  if (!env.FIRECRAWL_API_KEY) return null;
+  const r = await get('https://api.firecrawl.dev/v2/team/credit-usage', { headers: { authorization: `Bearer ${env.FIRECRAWL_API_KEY.trim()}` } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.data) throw new Error('Firecrawl: ' + (j.error || r.status));
+  const d = j.data;
+  const remaining = Number(d.remainingCredits ?? d.remaining_credits ?? 0);
+  const plan = Number(d.planCredits ?? d.plan_credits ?? 0) || LIMITS.firecrawl;
+  const end = d.billingPeriodEnd ?? d.billing_period_end;
+  const endDate = end ? new Date(end) : null;
+  let next = endDate && !isNaN(endDate) && endDate > now ? endDate : null;
+  if (!next) { // Free-Plan liefert oft kein Datum: nächster Erneuerungstag
+    const p = partsIn('Europe/Berlin');
+    next = new Date(Date.UTC(p.y, p.m - 1 + (p.d >= FIRECRAWL_RESET_DAY ? 1 : 0), FIRECRAWL_RESET_DAY, 12));
+  }
+  const reset = `Neue Credits am ${next.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric', year: 'numeric' })}.`;
+  return { used: Math.max(0, plan - remaining), remaining, limit: plan, reset, next: next.toISOString() };
+}
+
 // ---------- Eine App prüfen ----------
 async function checkApp(cfg, cf, rum, state, dob) {
   const app = { id: cfg.id, name: cfg.name, group: cfg.group || 'Sonstiges', url: cfg.url, providers: [], bars: [], facts: [], notes: [], problems: [] };
@@ -382,6 +406,9 @@ if (config.some(a => a.cloudflare?.durableObjects)) { try { dob = await durableO
 let rum = null, rumError = null;
 if (config.some(a => a.visits)) { try { rum = await visitors(); } catch (e) { rumError = String(e.message || e); } }
 
+let fc = null, fcError = null;
+try { fc = await firecrawl(); } catch (e) { fcError = String(e.message || e); }
+
 const apps = [];
 for (const cfg of config) {
   try {
@@ -408,6 +435,18 @@ for (const cfg of config) {
     text: `${top.label} – ${top.pct} % vom Gratis-Kontingent (gilt für alle Apps zusammen). ${top.reset}`,
     todo: top.pct >= 100 ? 'Die betroffenen Apps haken bis zum Neustart. Melde dich bei Claude.' : 'Nichts tun – nur wenn es öfter passiert, melde dich.', bars: [], notes: [] });
 }
+
+// Firecrawl als eigener Eintrag (eigene Push-Meldungen, getrennt von Cloudflare)
+if (fc) {
+  const b = bar('Firecrawl', 'Credits diesen Monat', fc.used, fc.limit, { reset: fc.reset });
+  if (b.level !== 'ok') apps.push({ id: 'firecrawl', name: 'Firecrawl', synthetic: true, level: b.level,
+    label: b.pct >= 100 ? 'Credits aufgebraucht' : b.level === 'crit' ? 'Fast aufgebraucht' : 'Wird knapp',
+    text: `Firecrawl: ${fmt(fc.used)} von ${fmt(fc.limit)} Credits verbraucht (${b.pct} %). ${fc.reset}`,
+    todo: b.pct >= 100
+      ? 'Nichts tun – Firecrawl pausiert bis zu den neuen Credits. Keine Zahlungsmethode hinterlegen, dann kostet es nichts.'
+      : 'Nichts tun. Wichtig: keine Zahlungsmethode hinterlegen, sonst kann Firecrawl auf 19 $/Monat umstellen.',
+    bars: [], notes: [] });
+} else if (fcError) console.log(fcError);
 
 const hour = partsIn('Europe/Berlin').h;
 const quiet = hour >= QUIET_FROM || hour < QUIET_TO;
@@ -459,12 +498,49 @@ for (const d of discovered) {
   if (!state.discoveredTold[d.script] && await push('Neue App entdeckt', `${d.script} läuft bei Cloudflare, ist aber noch nicht im Monitor. Sag Claude Bescheid, dann wird sie aufgenommen.`, 3, ['sparkles'])) state.discoveredTold[d.script] = today;
 }
 
+// Alle Gratis-Kontingente mit Zeitraum und nächstem Neustart (für die Liste im Monitor)
+const quotas = [];
+const q = (provider, label, period, used, limit, next, extra = {}) => {
+  const b = used == null ? { pct: null, level: 'ok', text: `– / ${fmt(limit)}${extra.unit || ''}` } : bar(provider, label, used, limit, extra);
+  quotas.push({ provider, label, period, used, limit, pct: b.pct, level: b.level, text: extra.text || b.text, next, ...(extra.note ? { note: extra.note } : {}), ...(extra.link ? { link: extra.link } : {}) });
+};
+const cfNext = nextDayReset('UTC');
+if (cf) {
+  q('Cloudflare', 'Aufrufe aller Apps', 'pro Tag', cf.total, LIMITS.cfRequests, cfNext);
+  q('Cloudflare', 'Speicher (KV) gelesen', 'pro Tag', cf.kv.read, LIMITS.kvReads, cfNext);
+  q('Cloudflare', 'Speicher (KV) beschrieben', 'pro Tag', cf.kv.write, LIMITS.kvWrites, cfNext);
+}
+if (dob) {
+  q('Cloudflare', 'Spielräume: Anfragen', 'pro Tag', dob.requests, LIMITS.doRequests, cfNext);
+  if (dob.rowsWritten != null) q('Cloudflare', 'Spielräume: gespeichert', 'pro Tag', dob.rowsWritten, LIMITS.doRowsWritten, cfNext);
+  if (dob.rowsRead != null) q('Cloudflare', 'Spielräume: gelesen', 'pro Tag', dob.rowsRead, LIMITS.doRowsRead, cfNext);
+  if (dob.gbs != null) q('Cloudflare', 'Spielräume: Rechenzeit', 'pro Tag', dob.gbs, LIMITS.doGbs, cfNext, { text: `${fmt(dob.gbs)} / ${fmt(LIMITS.doGbs)} GB-s` });
+}
+{
+  const fsNext = nextDayReset('America/Los_Angeles');
+  const fsBars = apps.flatMap(a => (a.bars || []).filter(b => b.provider === 'Firebase'));
+  const val = l => fsBars.find(b => b.label.startsWith(l))?.used ?? null;
+  const link = 'https://console.firebase.google.com/project/weed-online-kma/firestore/usage';
+  const note = fsBars.length ? null : 'Zahlen gibt Google im Gratis-Tarif nur in der Firebase-Konsole heraus.';
+  q('Firebase', 'Daten gelesen (Weed!)', 'pro Tag', val('Daten gelesen'), LIMITS.fsReads, fsNext, { note, link });
+  q('Firebase', 'Daten gespeichert (Weed!)', 'pro Tag', val('Daten gespeichert'), LIMITS.fsWrites, fsNext, { note, link });
+  q('Firebase', 'Daten gelöscht (Weed!)', 'pro Tag', val('Daten gelöscht'), LIMITS.fsDeletes, fsNext, { note, link });
+}
+if (fc) q('Firecrawl', 'Credits (Free-Plan)', 'pro Monat', fc.used, fc.limit, fc.next);
+else if (fcError) quotas.push({ provider: 'Firecrawl', label: 'Credits (Free-Plan)', period: 'pro Monat', note: 'Gerade nicht abrufbar.', link: 'https://www.firecrawl.dev/app/usage', limit: LIMITS.firecrawl });
+{
+  const gh = apps.flatMap(a => (a.bars || []).filter(b => b.provider === 'GitHub').map(b => ({ ...b, app: a.name }))).sort((a, b) => b.pct - a.pct)[0];
+  if (gh) q('GitHub', `Speicherplatz – größte Seite: ${gh.app}`, 'Gesamtgröße', gh.used, gh.limit, null, { text: gh.text, note: 'Erneuert sich nicht – zählt, wie groß die Seite ist.' });
+}
+
 const account = {
+  quotas,
   discovered,
   cloudflare: cf ? { requests: cf.total, limit: LIMITS.cfRequests, reset: resetText('UTC') } : null,
   durableObjects: dob ? { requests: dob.requests, rowsWritten: dob.rowsWritten, rowsRead: dob.rowsRead, gbs: dob.gbs,
     limits: { requests: LIMITS.doRequests, rowsWritten: LIMITS.doRowsWritten, rowsRead: LIMITS.doRowsRead, gbs: LIMITS.doGbs } } : null,
   firebaseUsage: 'https://console.firebase.google.com/project/weed-online-kma/firestore/usage',
+  firecrawl: fc ? { used: fc.used, limit: fc.limit, reset: fc.reset } : (fcError ? { error: true } : null),
   hours: apps.reduce((h, a) => (a.visits?.hours || []).reduce((acc, n, i) => { acc[i] += n; return acc; }, h), Array(24).fill(0))
 };
 const out = { checkedAt: now.toISOString(), account, thresholds: { warn: WARN, crit: CRIT }, apps, state, history: history.slice(0, 15) };

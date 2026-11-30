@@ -244,7 +244,28 @@ function render(s) {
     const top = ghBars.sort((a, b) => b.pct - a.pct)[0];
     quota += meter('GitHub', `Speicherplatz – größte Seite: ${top.app}`, top.used, top.limit, top.text, null, th);
   }
+  if (acc.firecrawl?.limit) quota += meter('Firecrawl · Free-Plan', 'Credits diesen Monat', acc.firecrawl.used, acc.firecrawl.limit, null, acc.firecrawl.reset, th);
+  else if (acc.firecrawl?.error) quota += `<div class="qrow"><div class="qhead"><span><span class="qprov">Firecrawl</span><br>Credits gerade nicht abrufbar</span></div><a href="https://www.firecrawl.dev/app/usage" target="_blank" rel="noopener" style="font-size:14px;font-weight:600">In Firecrawl ansehen</a></div>`;
   if (acc.firebaseUsage) quota += `<div class="qrow"><div class="qhead"><span><span class="qprov">Firebase · Weed!</span><br>Zahlen gibt es nur in der Firebase-Konsole</span></div><a href="${esc(acc.firebaseUsage)}" target="_blank" rel="noopener" style="font-size:14px;font-weight:600">Verbrauch in Firebase ansehen</a></div>`;
+  if (acc.quotas?.length) {
+    const when = iso => {
+      if (!iso) return null;
+      const d = new Date(iso), t = d.toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: 'numeric', minute: '2-digit' });
+      const day = x => x.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+      const today = new Date(), tom = new Date(Date.now() + 864e5);
+      if (day(d) === day(today)) return `heute ${t} Uhr`;
+      if (day(d) === day(tom)) return `morgen ${t} Uhr`;
+      return d.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' });
+    };
+    let lastProv = '';
+    quota = acc.quotas.map(x => {
+      const prov = x.provider !== lastProv ? x.provider : ''; lastProv = x.provider;
+      const reset = `${x.period}${x.next ? ' · erneuert sich ' + when(x.next) : ''}`;
+      if (x.used == null) return `<div class="qrow"><div class="qhead"><span>${prov ? `<span class="qprov">${esc(prov)}</span><br>` : ''}${esc(x.label)}</span><span>${esc(x.text || 'Limit ' + num(x.limit))}</span></div>
+        <span class="hint">${esc(reset)}${x.note ? ' · ' + esc(x.note) : ''}</span>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" style="font-size:14px;font-weight:600">Verbrauch ansehen</a>` : ''}</div>`;
+      return meter(prov, x.label, x.used, x.limit, x.text, reset + (x.note ? ' · ' + x.note : ''), th);
+    }).join('');
+  }
   const quotaCard = quota ? `<h2 class="sec-title">Gratis-Kontingente</h2><section class="card quota">${quota}</section>` : '';
 
   const rowHtml = a => {
