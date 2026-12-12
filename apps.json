@@ -82,33 +82,6 @@
     "_hinweis": "Mathildas Lern-App mit allen Fächern. KV = Lernstand Handy ⇄ Pi, Workers AI = Vokabeln aus Fotos lesen."
   },
   {
-    "id": "einmaleins",
-    "name": "1×1 Champion",
-    "group": "Lernen",
-    "url": "https://1x1.kma-online.workers.dev/",
-    "versionUrl": "https://1x1.kma-online.workers.dev/version.json",
-    "cloudflare": {
-      "script": "1x1"
-    },
-    "github": {
-      "repo": "DoktorOege/lern-champion"
-    },
-    "visits": {
-      "host": "1x1.kma-online.workers.dev",
-      "path": "/"
-    }
-  },
-  {
-    "id": "erdkunde",
-    "name": "Erdkunde-Finale",
-    "group": "Lernen",
-    "url": "https://erdkunde-finale.kma-online.workers.dev/",
-    "cloudflare": {
-      "script": "erdkunde-finale"
-    },
-    "_hinweis": "Von Hand hochgeladen, kein GitHub-Repo – daher keine Besucherzählung."
-  },
-  {
     "id": "wobbly",
     "name": "Wobbly Geheimnis-Buch",
     "group": "Spiele",
