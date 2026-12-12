@@ -63,6 +63,25 @@
     }
   },
   {
+    "id": "lernzentrale",
+    "name": "Lern-Zentrale",
+    "group": "Lernen",
+    "url": "https://lern-zentrale.kma-online.workers.dev/",
+    "cloudflare": {
+      "script": "lern-zentrale",
+      "kv": true,
+      "ai": true
+    },
+    "github": {
+      "repo": "DoktorOege/lern-zentrale"
+    },
+    "visits": {
+      "host": "lern-zentrale.kma-online.workers.dev",
+      "path": "/"
+    },
+    "_hinweis": "Mathildas Lern-App mit allen Fächern. KV = Lernstand Handy ⇄ Pi, Workers AI = Vokabeln aus Fotos lesen."
+  },
+  {
     "id": "einmaleins",
     "name": "1×1 Champion",
     "group": "Lernen",

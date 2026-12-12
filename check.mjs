@@ -35,6 +35,7 @@ const MORE_LIMITS = {
   doStorageMB: 5120,     // Cloudflare Durable Objects (SQLite), gespeicherte Daten
   netlifyCredits: 300,   // Netlify Free-Plan, Credits pro Monat (harte Grenze)
   netlifyDeploy: 15,     // Credits pro Live-Deploy
+  aiNeurons: 10000,     // Cloudflare Workers AI, Neurons pro Tag (Foto-Auslesen)
   ntfyDaily: 250         // ntfy.sh ohne Konto, Nachrichten pro Tag und Absender (ca.)
 };
 const NETLIFY_ACCOUNT = 'michael-droge';
@@ -112,6 +113,26 @@ async function cloudflare() {
     else if (['write', 'delete', 'list'].includes(t)) kv.write += row.sum?.requests || 0; // zählen alle gegen das 1.000er-Limit
   }
   return { total, byScript, errByScript, kv };
+}
+
+// ---------- Workers AI (Fotos auslesen), ganzes Konto ----------
+async function workersAI() {
+  if (!env.CF_API_TOKEN) return null;
+  const since = startOfDay('UTC').toISOString();
+  let lastErr = '';
+  for (const body of ['ai:aiInferenceAdaptiveGroups(limit:1000,filter:{datetime_geq:$since,datetime_leq:$until}){sum{totalNeurons}}',
+                      'ai:aiInferenceAdaptiveGroups(limit:1000,filter:{datetime_geq:$since,datetime_leq:$until}){sum{neurons}}']) {
+    const r = await get('https://api.cloudflare.com/client/v4/graphql', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.CF_API_TOKEN.trim()}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ query: `query($acc:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){${body}}}}`, variables: { acc: CF_ACCOUNT_ID, since, until: now.toISOString() } })
+    });
+    const j = await r.json();
+    const acc = j.data?.viewer?.accounts?.[0];
+    if (!acc) { lastErr = (j.errors || []).map(e => e.message).join('; '); continue; }
+    return { neurons: (acc.ai || []).reduce((n, x) => n + (x.sum?.totalNeurons ?? x.sum?.neurons ?? 0), 0) };
+  }
+  throw new Error('Workers AI: ' + lastErr);
 }
 
 // ---------- Durable Objects (z. B. Kniffel-Spielräume), ganzes Konto ----------
@@ -304,7 +325,7 @@ async function netlify() {
 }
 
 // ---------- Eine App prüfen ----------
-async function checkApp(cfg, cf, rum, state, dob) {
+async function checkApp(cfg, cf, rum, state, dob, ai) {
   const app = { id: cfg.id, name: cfg.name, group: cfg.group || 'Sonstiges', url: cfg.url, providers: [], bars: [], facts: [], notes: [], problems: [] };
   const note = e => app.notes.push(String(e.message || e));
 
@@ -356,6 +377,10 @@ async function checkApp(cfg, cf, rum, state, dob) {
       if (cfg.cloudflare.kv) {
         app.bars.push(bar('Cloudflare', 'Speicher gelesen heute', cf.kv.read, LIMITS.kvReads, { reset: resetText('UTC') }));
         app.bars.push(bar('Cloudflare', 'Speicher beschrieben heute', cf.kv.write, LIMITS.kvWrites, { reset: resetText('UTC') }));
+      }
+      if (cfg.cloudflare.ai) {
+        if (ai) app.bars.push(bar('Cloudflare', 'Fotos auslesen (KI) heute', ai.neurons, MORE_LIMITS.aiNeurons, { reset: resetText('UTC'), sub: 'Workers AI, in „Neurons“ – ein Foto braucht nur wenige' }));
+        else app.facts.push({ provider: 'Cloudflare', text: 'Fotos auslesen (KI): Verbrauch gerade nicht abrufbar.', link: `https://dash.cloudflare.com/${CF_ACCOUNT_ID}/ai/workers-ai`, linkText: 'In Cloudflare ansehen' });
       }
     } else app.facts.push({ provider: 'Cloudflare', text: env.CF_API_TOKEN ? 'Verbrauch gerade nicht abrufbar.' : 'Noch kein Schlüssel eingetragen.' });
   }
@@ -463,6 +488,8 @@ if (config.some(a => a.cloudflare)) { try { cf = await cloudflare(); } catch (e)
 
 let dob = null, dobError = null;
 if (config.some(a => a.cloudflare?.durableObjects)) { try { dob = await durableObjects(); } catch (e) { dobError = String(e.message || e); } }
+let ai = null;
+if (config.some(a => a.cloudflare?.ai)) { try { ai = await workersAI(); } catch { /* nicht verfügbar */ } }
 let rum = null, rumError = null;
 if (config.some(a => a.visits)) { try { rum = await visitors(); } catch (e) { rumError = String(e.message || e); } }
 
@@ -476,7 +503,7 @@ try { st = await cfStorage(); } catch { /* nicht verfügbar */ }
 const apps = [];
 for (const cfg of config) {
   try {
-    const a = await checkApp(cfg, cf, rum, state, dob);
+    const a = await checkApp(cfg, cf, rum, state, dob, ai);
     if (dobError && cfg.cloudflare?.durableObjects) a.notes.push(dobError);
     if (rumError && cfg.visits) a.notes.push(rumError);
     if (cfError && cfg.cloudflare) a.notes.push(cfError);
@@ -582,6 +609,8 @@ if (cf) {
   q('Cloudflare', 'Speicher (KV) gelesen', 'pro Tag', cf.kv.read, LIMITS.kvReads, cfNext);
   q('Cloudflare', 'Speicher (KV) beschrieben', 'pro Tag', cf.kv.write, LIMITS.kvWrites, cfNext);
 }
+if (ai) q('Cloudflare', 'Fotos auslesen (Workers AI)', 'pro Tag', ai.neurons, MORE_LIMITS.aiNeurons, cfNext, { unit: ' Neurons' });
+else if (config.some(a => a.cloudflare?.ai)) quotas.push({ provider: 'Cloudflare', label: 'Fotos auslesen (Workers AI)', period: 'pro Tag', limit: MORE_LIMITS.aiNeurons, text: '– / 10.000 Neurons', next: cfNext, note: 'Gerade nicht abrufbar.', link: `https://dash.cloudflare.com/${CF_ACCOUNT_ID}/ai/workers-ai` });
 if (dob) {
   q('Cloudflare', 'Spielräume: Anfragen', 'pro Tag', dob.requests, LIMITS.doRequests, cfNext);
   if (dob.rowsWritten != null) q('Cloudflare', 'Spielräume: gespeichert', 'pro Tag', dob.rowsWritten, LIMITS.doRowsWritten, cfNext);
