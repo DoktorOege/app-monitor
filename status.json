@@ -1,38 +1,38 @@
 {
- "checkedAt": "2026-12-16T00:19:27.631Z",
+ "checkedAt": "2026-12-16T12:20:51.493Z",
  "account": {
   "quotas": [
    {
     "provider": "Cloudflare",
     "label": "Aufrufe aller Apps",
     "period": "pro Tag",
-    "used": 1,
+    "used": 51,
     "limit": 100000,
     "pct": 0,
     "level": "ok",
-    "text": "1 / 100.000",
+    "text": "51 / 100.000",
     "next": "2026-12-17T00:00:00.000Z"
    },
    {
     "provider": "Cloudflare",
     "label": "Speicher (KV) gelesen",
     "period": "pro Tag",
-    "used": 2,
+    "used": 16,
     "limit": 100000,
     "pct": 0,
     "level": "ok",
-    "text": "2 / 100.000",
+    "text": "16 / 100.000",
     "next": "2026-12-17T00:00:00.000Z"
    },
    {
     "provider": "Cloudflare",
     "label": "Speicher (KV) beschrieben",
     "period": "pro Tag",
-    "used": 2,
+    "used": 16,
     "limit": 1000,
-    "pct": 0,
+    "pct": 2,
     "level": "ok",
-    "text": "2 / 1.000",
+    "text": "16 / 1.000",
     "next": "2026-12-17T00:00:00.000Z"
    },
    {
@@ -50,6 +50,17 @@
     "provider": "Cloudflare",
     "label": "Spielräume: Anfragen",
     "period": "pro Tag",
+    "used": 3,
+    "limit": 100000,
+    "pct": 0,
+    "level": "ok",
+    "text": "3 / 100.000",
+    "next": "2026-12-17T00:00:00.000Z"
+   },
+   {
+    "provider": "Cloudflare",
+    "label": "Spielräume: gespeichert",
+    "period": "pro Tag",
     "used": 0,
     "limit": 100000,
     "pct": 0,
@@ -59,9 +70,20 @@
    },
    {
     "provider": "Cloudflare",
+    "label": "Spielräume: gelesen",
+    "period": "pro Tag",
+    "used": 3,
+    "limit": 5000000,
+    "pct": 0,
+    "level": "ok",
+    "text": "3 / 5.000.000",
+    "next": "2026-12-17T00:00:00.000Z"
+   },
+   {
+    "provider": "Cloudflare",
     "label": "Spielräume: Rechenzeit",
     "period": "pro Tag",
-    "used": 0,
+    "used": 0.023029125,
     "limit": 13000,
     "pct": 0,
     "level": "ok",
@@ -77,7 +99,7 @@
     "pct": null,
     "level": "ok",
     "text": "– / 50.000",
-    "next": "2026-12-16T08:00:00.000Z",
+    "next": "2026-12-17T08:00:00.000Z",
     "note": "Zahlen gibt Google im Gratis-Tarif nur in der Firebase-Konsole heraus.",
     "link": "https://console.firebase.google.com/project/weed-online-kma/firestore/usage"
    },
@@ -90,7 +112,7 @@
     "pct": null,
     "level": "ok",
     "text": "– / 20.000",
-    "next": "2026-12-16T08:00:00.000Z",
+    "next": "2026-12-17T08:00:00.000Z",
     "note": "Zahlen gibt Google im Gratis-Tarif nur in der Firebase-Konsole heraus.",
     "link": "https://console.firebase.google.com/project/weed-online-kma/firestore/usage"
    },
@@ -103,7 +125,7 @@
     "pct": null,
     "level": "ok",
     "text": "– / 20.000",
-    "next": "2026-12-16T08:00:00.000Z",
+    "next": "2026-12-17T08:00:00.000Z",
     "note": "Zahlen gibt Google im Gratis-Tarif nur in der Firebase-Konsole heraus.",
     "link": "https://console.firebase.google.com/project/weed-online-kma/firestore/usage"
    },
@@ -111,7 +133,7 @@
     "provider": "Cloudflare",
     "label": "Speicher (KV) belegt",
     "period": "Gesamtgröße",
-    "used": 0.0216522216796875,
+    "used": 0.021651268005371094,
     "limit": 1024,
     "pct": 0,
     "level": "ok",
@@ -177,15 +199,15 @@
   ],
   "discovered": [],
   "cloudflare": {
-   "requests": 1,
+   "requests": 51,
    "limit": 100000,
    "reset": "Startet um 1:00 Uhr neu."
   },
   "durableObjects": {
-   "requests": 0,
-   "rowsWritten": null,
-   "rowsRead": null,
-   "gbs": 0,
+   "requests": 3,
+   "rowsWritten": 0,
+   "rowsRead": 3,
+   "gbs": 0.023029125,
    "limits": {
     "requests": 100000,
     "rowsWritten": 100000,
@@ -198,17 +220,17 @@
   "hours": [
    0,
    1,
-   1,
+   3,
    0,
    0,
    4,
-   8,
-   8,
+   7,
+   5,
    15,
-   9,
-   3,
-   8,
-   8,
+   7,
+   4,
+   7,
+   10,
    5,
    8,
    12,
@@ -240,13 +262,13 @@
     {
      "provider": "Cloudflare",
      "label": "Aufrufe heute",
-     "used": 1,
+     "used": 51,
      "limit": 100000,
-     "text": "1 / 100.000",
+     "text": "51 / 100.000",
      "pct": 0,
      "level": "ok",
      "shared": true,
-     "sub": "davon diese App: 0 · Limit gilt für alle Cloudflare-Apps zusammen",
+     "sub": "davon diese App: 12 · Limit gilt für alle Cloudflare-Apps zusammen",
      "reset": "Startet um 1:00 Uhr neu."
     }
    ],
@@ -263,7 +285,7 @@
     }
    ],
    "notes": [],
-   "ms": 617,
+   "ms": 389,
    "uptime": 100,
    "uptimeDays": [
     {
@@ -387,11 +409,11 @@
      "pct": 100
     }
    ],
-   "usualMs": 342,
+   "usualMs": 356,
    "visits": {
-    "lastVisit": "2026-12-15T22:26:00.000Z",
-    "today": 0,
-    "week": 170,
+    "lastVisit": "2026-12-16T11:38:00.000Z",
+    "today": 11,
+    "week": 171,
     "days": [
      28,
      34,
@@ -399,22 +421,22 @@
      13,
      13,
      23,
-     0
+     11
     ],
     "hours": [
      0,
      0,
-     1,
+     3,
      0,
      0,
      4,
-     8,
+     7,
      5,
      8,
-     9,
-     3,
-     8,
-     8,
+     7,
+     4,
+     7,
+     10,
      5,
      8,
      12,
@@ -428,7 +450,7 @@
      9
     ]
    },
-   "cfMine": 0,
+   "cfMine": 12,
    "cfErrors": 0,
    "updated": "2026-11-21T17:37:00.000Z",
    "updatedText": "21.11.2026, 18:37 Uhr",
@@ -449,18 +471,29 @@
     {
      "provider": "Cloudflare",
      "label": "Aufrufe heute",
-     "used": 1,
+     "used": 51,
      "limit": 100000,
-     "text": "1 / 100.000",
+     "text": "51 / 100.000",
      "pct": 0,
      "level": "ok",
      "shared": true,
-     "sub": "davon diese App: 0 · Limit gilt für alle Cloudflare-Apps zusammen",
+     "sub": "davon diese App: 1 · Limit gilt für alle Cloudflare-Apps zusammen",
      "reset": "Startet um 1:00 Uhr neu."
     },
     {
      "provider": "Cloudflare",
      "label": "Spielräume (alle Spiele): Anfragen heute",
+     "used": 3,
+     "limit": 100000,
+     "text": "3 / 100.000",
+     "pct": 0,
+     "level": "ok",
+     "shared": true,
+     "reset": "Startet um 1:00 Uhr neu."
+    },
+    {
+     "provider": "Cloudflare",
+     "label": "Spielräume (alle Spiele): gespeichert heute",
      "used": 0,
      "limit": 100000,
      "text": "0 / 100.000",
@@ -471,8 +504,19 @@
     },
     {
      "provider": "Cloudflare",
+     "label": "Spielräume (alle Spiele): gelesen heute",
+     "used": 3,
+     "limit": 5000000,
+     "text": "3 / 5.000.000",
+     "pct": 0,
+     "level": "ok",
+     "shared": true,
+     "reset": "Startet um 1:00 Uhr neu."
+    },
+    {
+     "provider": "Cloudflare",
      "label": "Spielräume (alle Spiele): Rechenzeit heute",
-     "used": 0,
+     "used": 0.023029125,
      "limit": 13000,
      "text": "0 / 13.000 GB-s",
      "pct": 0,
@@ -488,7 +532,7 @@
     }
    ],
    "notes": [],
-   "ms": 229,
+   "ms": 272,
    "uptime": 100,
    "uptimeDays": [
     {
@@ -596,7 +640,7 @@
      "pct": 100
     }
    ],
-   "usualMs": 145,
+   "usualMs": 148,
    "visits": {
     "lastVisit": null,
     "today": 0,
@@ -637,7 +681,7 @@
      0
     ]
    },
-   "cfMine": 0,
+   "cfMine": 1,
    "cfErrors": 0,
    "updatedText": null,
    "level": "ok",
@@ -657,18 +701,29 @@
     {
      "provider": "Cloudflare",
      "label": "Aufrufe heute",
-     "used": 1,
+     "used": 51,
      "limit": 100000,
-     "text": "1 / 100.000",
+     "text": "51 / 100.000",
      "pct": 0,
      "level": "ok",
      "shared": true,
-     "sub": "davon diese App: 0 · Limit gilt für alle Cloudflare-Apps zusammen",
+     "sub": "davon diese App: 1 · Limit gilt für alle Cloudflare-Apps zusammen",
      "reset": "Startet um 1:00 Uhr neu."
     },
     {
      "provider": "Cloudflare",
      "label": "Spielräume (alle Spiele): Anfragen heute",
+     "used": 3,
+     "limit": 100000,
+     "text": "3 / 100.000",
+     "pct": 0,
+     "level": "ok",
+     "shared": true,
+     "reset": "Startet um 1:00 Uhr neu."
+    },
+    {
+     "provider": "Cloudflare",
+     "label": "Spielräume (alle Spiele): gespeichert heute",
      "used": 0,
      "limit": 100000,
      "text": "0 / 100.000",
@@ -679,8 +734,19 @@
     },
     {
      "provider": "Cloudflare",
+     "label": "Spielräume (alle Spiele): gelesen heute",
+     "used": 3,
+     "limit": 5000000,
+     "text": "3 / 5.000.000",
+     "pct": 0,
+     "level": "ok",
+     "shared": true,
+     "reset": "Startet um 1:00 Uhr neu."
+    },
+    {
+     "provider": "Cloudflare",
      "label": "Spielräume (alle Spiele): Rechenzeit heute",
-     "used": 0,
+     "used": 0.023029125,
      "limit": 13000,
      "text": "0 / 13.000 GB-s",
      "pct": 0,
@@ -696,7 +762,7 @@
     }
    ],
    "notes": [],
-   "ms": 174,
+   "ms": 283,
    "uptime": 100,
    "uptimeDays": [
     {
@@ -804,7 +870,7 @@
      "pct": 100
     }
    ],
-   "usualMs": 136,
+   "usualMs": 138,
    "visits": {
     "lastVisit": null,
     "today": 0,
@@ -845,7 +911,7 @@
      0
     ]
    },
-   "cfMine": 0,
+   "cfMine": 1,
    "cfErrors": 0,
    "updatedText": null,
    "level": "ok",
@@ -865,18 +931,29 @@
     {
      "provider": "Cloudflare",
      "label": "Aufrufe heute",
-     "used": 1,
+     "used": 51,
      "limit": 100000,
-     "text": "1 / 100.000",
+     "text": "51 / 100.000",
      "pct": 0,
      "level": "ok",
      "shared": true,
-     "sub": "davon diese App: 0 · Limit gilt für alle Cloudflare-Apps zusammen",
+     "sub": "davon diese App: 1 · Limit gilt für alle Cloudflare-Apps zusammen",
      "reset": "Startet um 1:00 Uhr neu."
     },
     {
      "provider": "Cloudflare",
      "label": "Spielräume (alle Spiele): Anfragen heute",
+     "used": 3,
+     "limit": 100000,
+     "text": "3 / 100.000",
+     "pct": 0,
+     "level": "ok",
+     "shared": true,
+     "reset": "Startet um 1:00 Uhr neu."
+    },
+    {
+     "provider": "Cloudflare",
+     "label": "Spielräume (alle Spiele): gespeichert heute",
      "used": 0,
      "limit": 100000,
      "text": "0 / 100.000",
@@ -887,8 +964,19 @@
     },
     {
      "provider": "Cloudflare",
+     "label": "Spielräume (alle Spiele): gelesen heute",
+     "used": 3,
+     "limit": 5000000,
+     "text": "3 / 5.000.000",
+     "pct": 0,
+     "level": "ok",
+     "shared": true,
+     "reset": "Startet um 1:00 Uhr neu."
+    },
+    {
+     "provider": "Cloudflare",
      "label": "Spielräume (alle Spiele): Rechenzeit heute",
-     "used": 0,
+     "used": 0.023029125,
      "limit": 13000,
      "text": "0 / 13.000 GB-s",
      "pct": 0,
@@ -904,7 +992,7 @@
     }
    ],
    "notes": [],
-   "ms": 494,
+   "ms": 270,
    "uptime": 100,
    "uptimeDays": [
     {
@@ -1012,7 +1100,7 @@
      "pct": 100
     }
    ],
-   "usualMs": 153,
+   "usualMs": 157,
    "visits": {
     "lastVisit": null,
     "today": 0,
@@ -1053,7 +1141,7 @@
      0
     ]
    },
-   "cfMine": 0,
+   "cfMine": 1,
    "cfErrors": 0,
    "updatedText": null,
    "level": "ok",
@@ -1074,9 +1162,9 @@
     {
      "provider": "Cloudflare",
      "label": "Aufrufe heute",
-     "used": 1,
+     "used": 51,
      "limit": 100000,
-     "text": "1 / 100.000",
+     "text": "51 / 100.000",
      "pct": 0,
      "level": "ok",
      "shared": true,
@@ -1086,9 +1174,9 @@
     {
      "provider": "Cloudflare",
      "label": "Speicher gelesen heute",
-     "used": 2,
+     "used": 16,
      "limit": 100000,
-     "text": "2 / 100.000",
+     "text": "16 / 100.000",
      "pct": 0,
      "level": "ok",
      "reset": "Startet um 1:00 Uhr neu."
@@ -1096,10 +1184,10 @@
     {
      "provider": "Cloudflare",
      "label": "Speicher beschrieben heute",
-     "used": 2,
+     "used": 16,
      "limit": 1000,
-     "text": "2 / 1.000",
-     "pct": 0,
+     "text": "16 / 1.000",
+     "pct": 2,
      "level": "ok",
      "reset": "Startet um 1:00 Uhr neu."
     },
@@ -1131,7 +1219,7 @@
     }
    ],
    "notes": [],
-   "ms": 194,
+   "ms": 313,
    "uptime": 100,
    "uptimeDays": [
     {
@@ -1155,7 +1243,7 @@
      "pct": 100
     }
    ],
-   "usualMs": 229,
+   "usualMs": 194,
    "visits": {
     "lastVisit": null,
     "today": 0,
@@ -1217,7 +1305,7 @@
     {
      "provider": "GitHub",
      "label": "Speicherplatz der Seite",
-     "used": 0.61328125,
+     "used": 0.6201171875,
      "limit": 1024,
      "text": "0,6 / 1.024 MB",
      "pct": 0,
@@ -1226,7 +1314,7 @@
    ],
    "facts": [],
    "notes": [],
-   "ms": 141,
+   "ms": 220,
    "uptime": 99.4,
    "uptimeDays": [
     {
@@ -1303,8 +1391,8 @@
     }
    ],
    "usualMs": 161,
-   "updated": "2026-12-15T03:34:56.000Z",
-   "updatedText": "gestern, 04:34 Uhr",
+   "updated": "2026-12-16T00:19:38.000Z",
+   "updatedText": "heute, 01:19 Uhr",
    "level": "ok",
    "label": "Alles gut",
    "text": "Läuft. Weit weg von jeder Grenze.",
@@ -1322,7 +1410,7 @@
     {
      "provider": "GitHub",
      "label": "Speicherplatz der Seite",
-     "used": 2.056640625,
+     "used": 2.0966796875,
      "limit": 1024,
      "text": "2,1 / 1.024 MB",
      "pct": 0,
@@ -1331,7 +1419,7 @@
    ],
    "facts": [],
    "notes": [],
-   "ms": 104,
+   "ms": 113,
    "uptime": 100,
    "uptimeDays": [
     {
@@ -1459,7 +1547,7 @@
    "visits": {
     "lastVisit": "2026-12-15T15:17:00.000Z",
     "today": 0,
-    "week": 15,
+    "week": 12,
     "days": [
      7,
      0,
@@ -1477,7 +1565,7 @@
      0,
      0,
      0,
-     3,
+     0,
      7,
      0,
      0,
@@ -1496,12 +1584,12 @@
      0
     ]
    },
-   "updated": "2026-12-15T17:05:06.000Z",
-   "dataText": "Läuft. Daten aktualisiert am 15.12. um 18:04 Uhr.",
-   "updatedText": "gestern, 18:05 Uhr",
+   "updated": "2026-12-16T06:59:15.000Z",
+   "dataText": "Läuft. Daten aktualisiert heute um 07:59 Uhr.",
+   "updatedText": "heute, 07:59 Uhr",
    "level": "ok",
    "label": "Alles gut",
-   "text": "Läuft. Daten aktualisiert am 15.12. um 18:04 Uhr.",
+   "text": "Läuft. Daten aktualisiert heute um 07:59 Uhr.",
    "todo": ""
   },
   {
@@ -1513,8 +1601,8 @@
    "bars": [],
    "facts": [],
    "notes": [],
-   "ms": 100,
-   "uptime": 60.6,
+   "ms": 114,
+   "uptime": 60.7,
    "uptimeDays": [
     {
      "d": "2026-11-17",
@@ -1696,21 +1784,21 @@
     {
      "provider": "Cloudflare",
      "label": "Aufrufe heute",
-     "used": 1,
+     "used": 51,
      "limit": 100000,
-     "text": "1 / 100.000",
+     "text": "51 / 100.000",
      "pct": 0,
      "level": "ok",
      "shared": true,
-     "sub": "davon diese App: 1 · Limit gilt für alle Cloudflare-Apps zusammen",
+     "sub": "davon diese App: 36 · Limit gilt für alle Cloudflare-Apps zusammen",
      "reset": "Startet um 1:00 Uhr neu."
     },
     {
      "provider": "Cloudflare",
      "label": "Speicher gelesen heute",
-     "used": 2,
+     "used": 16,
      "limit": 100000,
-     "text": "2 / 100.000",
+     "text": "16 / 100.000",
      "pct": 0,
      "level": "ok",
      "reset": "Startet um 1:00 Uhr neu."
@@ -1718,10 +1806,10 @@
     {
      "provider": "Cloudflare",
      "label": "Speicher beschrieben heute",
-     "used": 2,
+     "used": 16,
      "limit": 1000,
-     "text": "2 / 1.000",
-     "pct": 0,
+     "text": "16 / 1.000",
+     "pct": 2,
      "level": "ok",
      "reset": "Startet um 1:00 Uhr neu."
     }
@@ -1733,7 +1821,7 @@
     }
    ],
    "notes": [],
-   "ms": 125,
+   "ms": 105,
    "uptime": 100,
    "uptimeDays": [
     {
@@ -1810,7 +1898,7 @@
     }
    ],
    "usualMs": 116,
-   "cfMine": 1,
+   "cfMine": 36,
    "cfErrors": 0,
    "updatedText": null,
    "level": "ok",
@@ -1949,8 +2037,8 @@
      1
     ],
     "2026-12-16": [
-     1,
-     1
+     2,
+     2
     ]
    },
    "nba": {
@@ -2071,8 +2159,8 @@
      1
     ],
     "2026-12-16": [
-     1,
-     1
+     2,
+     2
     ]
    },
    "container": {
@@ -2193,8 +2281,8 @@
      1
     ],
     "2026-12-16": [
-     1,
-     1
+     2,
+     2
     ]
    },
    "kniffel": {
@@ -2299,8 +2387,8 @@
      1
     ],
     "2026-12-16": [
-     1,
-     1
+     2,
+     2
     ]
    },
    "einmaleins": {
@@ -2585,8 +2673,8 @@
      1
     ],
     "2026-12-16": [
-     1,
-     1
+     2,
+     2
     ]
    },
    "kreuzquer": {
@@ -2691,8 +2779,8 @@
      1
     ],
     "2026-12-16": [
-     1,
-     1
+     2,
+     2
     ]
    },
    "wobbly": {
@@ -2765,8 +2853,8 @@
      1
     ],
     "2026-12-16": [
-     1,
-     1
+     2,
+     2
     ]
    },
    "growlog": {
@@ -2839,8 +2927,8 @@
      1
     ],
     "2026-12-16": [
-     1,
-     1
+     2,
+     2
     ]
    },
    "lernzentrale": {
@@ -2861,14 +2949,13 @@
      1
     ],
     "2026-12-16": [
-     1,
-     1
+     2,
+     2
     ]
    }
   },
   "speed": {
    "weed": [
-    196,
     464,
     296,
     290,
@@ -2915,10 +3002,10 @@
     289,
     383,
     188,
-    617
+    617,
+    389
    ],
    "nba": [
-    313,
     136,
     130,
     126,
@@ -2965,10 +3052,10 @@
     280,
     169,
     718,
-    104
+    104,
+    113
    ],
    "container": [
-    129,
     152,
     113,
     110,
@@ -3015,10 +3102,10 @@
     261,
     106,
     126,
-    100
+    100,
+    114
    ],
    "kniffel": [
-    102,
     179,
     136,
     161,
@@ -3065,7 +3152,8 @@
     211,
     163,
     246,
-    229
+    229,
+    272
    ],
    "einmaleins": [
     127,
@@ -3168,7 +3256,6 @@
     175
    ],
    "schiffe": [
-    92,
     104,
     117,
     110,
@@ -3215,10 +3302,10 @@
     213,
     131,
     228,
-    174
+    174,
+    283
    ],
    "kreuzquer": [
-    99,
     101,
     94,
     128,
@@ -3265,10 +3352,10 @@
     127,
     231,
     186,
-    494
+    494,
+    270
    ],
    "wobbly": [
-    235,
     300,
     138,
     143,
@@ -3315,10 +3402,10 @@
     326,
     153,
     154,
-    141
+    141,
+    220
    ],
    "growlog": [
-    74,
     116,
     65,
     130,
@@ -3365,7 +3452,8 @@
     110,
     93,
     200,
-    125
+    125,
+    105
    ],
    "lernzentrale": [
     288,
@@ -3374,7 +3462,8 @@
     134,
     90,
     65,
-    194
+    194,
+    313
    ]
   },
   "slow": {
