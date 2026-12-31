@@ -63,6 +63,18 @@
     }
   },
   {
+    "id": "suffkopp",
+    "name": "Suffkopp",
+    "group": "Spiele",
+    "url": "https://suffkopp.kma-online.workers.dev/",
+    "statsUrl": "https://suffkopp.kma-online.workers.dev/api/statistik",
+    "cloudflare": {
+      "script": "suffkopp",
+      "durableObjects": true
+    },
+    "_hinweis": "Prügelspiel mit Bestenliste. Zählt Aufrufe selbst (statsUrl), daher kein visits-Eintrag nötig."
+  },
+  {
     "id": "lernzentrale",
     "name": "Lern-Zentrale",
     "group": "Lernen",

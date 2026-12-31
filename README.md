@@ -8,6 +8,7 @@ Zeigt auf einen Blick, ob Michaels Apps laufen und ob ein Gratis-Kontingent knap
 - Welche Apps geprüft werden, steht in `apps.json`.
 - Die **Lern-Zentrale** (Cloudflare-Worker `lern-zentrale`) wird mit Aufrufen, KV-Speicher und Workers AI (Foto-Auslesen, 10.000 Neurons/Tag) überwacht.
 - Das **Wobbly Geheimnis-Buch** liegt hier im Ordner `wobbly/` und läuft unter https://doktoroege.github.io/app-monitor/wobbly/. Apps ohne `url` gelten als nicht online und werden ausgelassen (z. B. Meppen Basketball, bis sie bei Cloudflare läuft).
+- **Suffkopp** zählt Aufrufe und Spieler selbst (`statsUrl` in `apps.json`), anonym und ohne Cookies.
 - Pro App wird der Verbrauch je Anbieter angezeigt: Cloudflare (Aufrufe, KV-Speicher), Firebase (Firestore lesen/speichern/löschen), GitHub (Speicherplatz der Seite). Dazu die Firecrawl-Credits des Monats (Free-Plan, 1.000).
 - Der Bereich **Gratis-Kontingente** zeigt alle Grenzen je Anbieter mit Zeitraum und nächstem Neustart: Cloudflare, Firebase, Netlify, Firecrawl, ntfy, GitHub (und einen Link zum Claude-Verbrauch).
 - Gelb ab 70 %, Rot ab 90 %. Push-Meldungen kommen über die App **ntfy**. Rot sofort, Gelb höchstens einmal am Tag und nicht nachts (22–7 Uhr).

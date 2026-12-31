@@ -432,6 +432,16 @@ async function checkApp(cfg, cf, rum, state, dob, ai) {
     if (!ok) app.problems.push({ level: 'warn', label: 'Push gestört', text: 'Die App läuft, aber „Du bist dran“-Meldungen gehen gerade nicht raus.', todo: 'Melde dich bei Claude – vermutlich fehlt der Push-Schlüssel bei Cloudflare.' });
   }
 
+  if (cfg.statsUrl) { // eigene, anonyme Zählung der App: { ok, spieler, letzter, stunden: [{ t, n }] }
+    try {
+      const s = await (await get(cfg.statsUrl)).json();
+      if (!s.ok) throw new Error('keine Statistik');
+      app.visits = visitStats((s.stunden || []).map(x => ({ host: '', path: '/', t: new Date(x.t), n: x.n })), { host: '', path: '/' });
+      if (s.letzter) app.visits.lastVisit = s.letzter;
+      app.facts.push({ provider: 'Cloudflare', text: `Spieler in der Bestenliste: ${fmt(s.spieler)}` });
+    } catch { app.problems.push({ level: 'warn', label: 'Bestenliste gestört', text: 'Das Spiel läuft, aber die Bestenliste antwortet gerade nicht.', todo: 'Nichts tun – wenn es morgen noch so ist, melde dich bei Claude.' }); }
+  }
+
   if (cfg.dataJson) {
     try {
       const r = await get(cfg.dataJson + '?t=' + Date.now());
